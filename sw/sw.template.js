@@ -12,8 +12,12 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(SHELL);
     await c.addAll(PRECACHE.map((p) => new Request(abs(p), { cache: 'reload' })));
-    await self.skipWaiting();
   })());
+});
+
+// Страница сама просит активировать новую версию (кнопка «Обновить» / первое открытие).
+self.addEventListener('message', (e) => {
+  if (e.data === 'SKIP_WAITING' || e.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {

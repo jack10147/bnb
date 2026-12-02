@@ -173,6 +173,11 @@ export default function Photos() {
     catch (e) { setErr(e.message); setMan((m) => m || { albums: [], photos: [] }); }
   }, [token]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const on = () => { load(); };
+    window.addEventListener('bnb-refresh', on);
+    return () => window.removeEventListener('bnb-refresh', on);
+  }, [load]);
   const [repoKB, setRepoKB] = useState(null);
   useEffect(() => { repoSizeKB().then(setRepoKB); }, [man?.sha]);
   useEffect(() => { setSel(null); setView(null); }, [album]);

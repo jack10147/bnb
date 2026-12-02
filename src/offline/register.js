@@ -1,23 +1,22 @@
-// Регистрация service worker. Новая версия включается сама и перезагружает страницу один раз
-// (localStorage не трогаем: расходы и привычки остаются). Не перезагружаем, пока идёт загрузка/скачивание или пользователь печатает.
+// Регистрация service worker. Новую версию не включаем сами: показываем баннер и ждём кнопку «Обновить».
+// localStorage и кэш фото не трогаем. Первая установка активируется без перезагрузки.
+import { watchWaiting } from './update.js';
+
 export function registerSW() {
   if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
   let hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
-  const reloadWhenIdle = () => {
-    const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
-    const tick = () => { if (window.__bnbBusy > 0 || typing()) setTimeout(tick, 1500); else window.location.reload(); };
-    tick();
-  };
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController) { hadController = true; return; } // самая первая установка: перезагрузка не нужна
+    if (!hadController) { hadController = true; return; }
     if (reloading) return;
-    reloading = true; reloadWhenIdle();
+    reloading = true;
+    window.location.reload();
   });
   const go = async () => {
     try {
       const reg = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL, updateViaCache: 'none' });
-      const check = () => reg.update().catch(() => {});
+      watchWaiting(reg);
+      const check = () => { reg.update().then(() => watchWaiting(reg)).catch(() => {}); };
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
       setInterval(check, 30 * 60 * 1000);
     } catch { /* без SW сайт работает как раньше */ }

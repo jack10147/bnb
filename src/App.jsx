@@ -12,6 +12,8 @@ import Photos from './tabs/Photos.jsx';
 import Intro from './components/Intro.jsx';
 import useOnline from './offline/useOnline.js';
 import { WifiOff } from 'lucide-react';
+import { useAppUpdate, RefreshButton, UpdateBanner, UpdateToast } from './offline/UpdateBar.jsx';
+import { readCachedData, fetchFreshData } from './appData.js';
 
 const TABS = [
   { id: 'overview', label: 'Обзор', icon: LayoutDashboard, C: Overview },
@@ -29,37 +31,6 @@ const tabFromHash = () => {
   return TABS.some((t) => t.id === h) ? h : 'overview';
 };
 
-
-const DATA_CACHE = 'bnb-data-v1';
-const DATA_URL = './data/data.json';
-
-// Свежий data.json из сети, при ошибке — последняя копия из Cache Storage (не localStorage).
-async function readCachedData() {
-  if (typeof caches === 'undefined') return null;
-  const urls = [DATA_URL, new URL(DATA_URL, window.location.href).href];
-  try {
-    for (const name of await caches.keys()) {
-      const c = await caches.open(name);
-      for (const u of urls) {
-        const hit = await c.match(u, { ignoreSearch: true });
-        if (hit) return hit.json();
-      }
-    }
-  } catch { /* ignore */ }
-  return null;
-}
-
-async function fetchFreshData() {
-  const r = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: 'no-store' });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const j = await r.json();
-  try {
-    const c = await caches.open(DATA_CACHE);
-    await c.put(DATA_URL, new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } }));
-  } catch { /* приватный режим / квота */ }
-  return j;
-}
-
 export default function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -67,6 +38,7 @@ export default function App() {
   const [habitTaps, setHabitTaps] = useState(readHabitTaps);
   const [showIntro, setShowIntro] = useState(false);
   const online = useOnline();
+  const update = useAppUpdate((j) => { setData(j); setError(null); });
 
   useEffect(() => {
     try {
@@ -114,7 +86,13 @@ export default function App() {
     setTab('overview');
   }, [hideFinance, tab]);
 
-  if (error) return <div className="p-8 text-rose-300">Не удалось загрузить данные сайта (нужен хотя бы один заход с интернетом). {error}</div>;
+  if (error) return (
+    <div className="p-8 text-rose-300 pt-[max(2rem,env(safe-area-inset-top))]">
+      Не удалось загрузить данные сайта (нужен хотя бы один заход с интернетом). {error}
+      <div className="mt-4"><RefreshButton busy={update.busy} onRefresh={update.onRefresh} /></div>
+      <UpdateToast toast={update.toast} />
+    </div>
+  );
   if (!data) return <div className="min-h-screen flex items-center justify-center text-slate-400"><Snowflake className="animate-spin mr-2" size={18} /> Загрузка…</div>;
 
   const view = applyHabitTaps(data, habitTaps);
@@ -132,8 +110,8 @@ export default function App() {
   return (
     <div className="min-h-screen pb-24 md:pb-10">
       {showIntro && <Intro dayLabel={dayLabel} onClose={() => setShowIntro(false)} />}
-      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070b14]/75 border-b border-white/[.06]">
-        <div className="max-w-7xl mx-auto px-4 h-14 md:h-16 flex items-center gap-4">
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070b14]/75 border-b border-white/[.06] pt-[env(safe-area-inset-top)]">
+        <div className="max-w-7xl mx-auto px-4 h-14 md:h-16 flex items-center gap-3">
           <a href="#/overview" className="flex items-center gap-2 shrink-0">
             <img
               src={`${import.meta.env.BASE_URL}logo.png`}
@@ -155,13 +133,18 @@ export default function App() {
               </a>
             ))}
           </nav>
-          <div className="ml-auto text-right text-xs text-slate-400 hidden lg:block">
-            <div className="text-slate-300">{fmtLong(model.today)}</div>
-            <div>Алматы</div>
+          <div className="ml-auto flex items-center gap-1 shrink-0">
+            <div className="text-right text-xs text-slate-400 hidden lg:block pr-1">
+              <div className="text-slate-300">{fmtLong(model.today)}</div>
+              <div>Алматы</div>
+            </div>
+            <RefreshButton busy={update.busy} onRefresh={update.onRefresh} />
           </div>
         </div>
+        <UpdateBanner waiting={update.waiting} onApply={update.onApply} />
         {!online && <div role="status" className="flex items-center justify-center gap-1.5 bg-amber-500/15 border-t border-amber-400/20 text-amber-200 text-xs py-1.5 px-3 text-center"><WifiOff size={13} className="shrink-0" /> Нет сети — можно пользоваться, всё сохраняется на этом телефоне</div>}
       </header>
+      <UpdateToast toast={update.toast} />
 
       <main className="max-w-7xl mx-auto px-4 pt-5 md:pt-8">
         <Active data={view} model={model} onToggleHabit={onToggleHabit} />
