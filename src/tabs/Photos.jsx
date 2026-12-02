@@ -6,6 +6,7 @@ import { uploadFiles } from '../photos/image.js';
 import useOnline from '../offline/useOnline.js';
 import useOfflinePhotos from '../offline/useOfflinePhotos.js';
 import OfflinePanel from '../offline/OfflinePanel.jsx';
+import Viewer, { loadPhotoSwipe, warmPhoto } from '../photos/Viewer.jsx';
 
 const dateOf = (p) => p.takenAt || p.uploadedAt || '';
 
@@ -49,68 +50,6 @@ function Connect({ token, onChange }) {
     </div>
   );
 }
-
-function Viewer({ photos, index, setIndex, onClose, onDelete, canDelete }) {
-  const p = photos[index];
-  const [zoom, setZoom] = useState(false);
-  const [drag, setDrag] = useState({ x: 0, y: 0 });
-  const start = useRef(null), lastTap = useRef(0);
-  const go = useCallback((d) => { setZoom(false); setIndex((i) => Math.min(photos.length - 1, Math.max(0, i + d))); }, [photos.length, setIndex]);
-  useEffect(() => {
-    const k = (e) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
-    window.addEventListener('keydown', k);
-    const ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ov; };
-  }, [go, onClose]);
-  useEffect(() => { // предзагрузка соседних
-    [index - 1, index + 1].forEach((i) => { if (photos[i]) { const im = new Image(); im.src = rawUrl(photos[i].path); } });
-  }, [index, photos]);
-  if (!p) return null;
-  const onStart = (e) => { if (e.touches.length !== 1) { start.current = null; return; } start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
-  const onMove = (e) => { if (!start.current || zoom) return; setDrag({ x: e.touches[0].clientX - start.current.x, y: e.touches[0].clientY - start.current.y }); };
-  const onEnd = () => {
-    const { x, y } = drag; setDrag({ x: 0, y: 0 });
-    if (!start.current) return; start.current = null;
-    if (zoom) return;
-    if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y)) go(x < 0 ? 1 : -1);
-    else if (y > 100 && y > Math.abs(x)) onClose();
-  };
-  const onTap = () => { const n = Date.now(); if (n - lastTap.current < 300) setZoom((z) => !z); lastTap.current = n; };
-  const download = async () => {
-    try {
-      const b = await (await fetch(rawUrl(p.path))).blob();
-      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (p.name?.replace(/\.\w+$/, '') || p.id) + '.' + extOf(p.path); a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    } catch { window.open(rawUrl(p.path), '_blank'); }
-  };
-  const vertical = Math.abs(drag.y) > Math.abs(drag.x) && drag.y > 0;
-  const btn = 'p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white';
-  return (
-    <div className="fixed inset-0 z-50 bg-black flex flex-col select-none" style={{ backgroundColor: `rgba(0,0,0,${vertical ? Math.max(0.3, 1 - drag.y / 400) : 1})` }}>
-      <div className="flex items-center gap-2 px-3 pt-[max(env(safe-area-inset-top),12px)] pb-2 text-white z-10">
-        <button aria-label="Закрыть" className={btn} onClick={onClose}><X size={20} /></button>
-        <div className="flex-1 text-center text-sm tabular-nums">{index + 1} / {photos.length}</div>
-        <button aria-label="Скачать" className={btn} onClick={download}><Download size={18} /></button>
-        <a aria-label="Открыть оригинал" className={btn} href={rawUrl(p.path)} target="_blank" rel="noreferrer"><ExternalLink size={18} /></a>
-        {canDelete && <button aria-label="Удалить" className={`${btn} text-rose-300`} onClick={() => onDelete(p)}><Trash2 size={18} /></button>}
-      </div>
-      <div className="flex-1 relative overflow-hidden" onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onClick={onTap}>
-        <div className={`absolute inset-0 ${zoom ? 'overflow-auto' : 'flex items-center justify-center'}`}
-          style={{ transform: `translate(${vertical ? 0 : drag.x}px, ${vertical ? drag.y : 0}px)`, transition: start.current ? 'none' : 'transform .2s' }}>
-          <img key={p.id} src={rawUrl(p.path)} alt="" draggable={false}
-            style={zoom ? { width: '200%', maxWidth: 'none' } : { backgroundImage: `url(${rawUrl(p.thumb)})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }}
-            className={zoom ? '' : 'max-w-full max-h-full object-contain'} width={p.w} height={p.h} />
-        </div>
-        {index > 0 && <button aria-label="Назад" className={`hidden md:block absolute left-3 top-1/2 -translate-y-1/2 ${btn}`} onClick={(e) => { e.stopPropagation(); go(-1); }}><ChevronLeft /></button>}
-        {index < photos.length - 1 && <button aria-label="Вперёд" className={`hidden md:block absolute right-3 top-1/2 -translate-y-1/2 ${btn}`} onClick={(e) => { e.stopPropagation(); go(1); }}><ChevronRight /></button>}
-      </div>
-      <div className="text-center text-[11px] text-slate-400 pb-[max(env(safe-area-inset-bottom),10px)] pt-2">
-        {new Date(dateOf(p)).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' })} · двойной тап — зум
-      </div>
-    </div>
-  );
-}
-
 
 const ALL = 'all', NONE = 'none';
 const LIMIT = 1024 ** 3; // мягкий лимит GitHub ~1 ГБ
@@ -181,6 +120,8 @@ export default function Photos() {
   const [repoKB, setRepoKB] = useState(null);
   useEffect(() => { repoSizeKB().then(setRepoKB); }, [man?.sha]);
   useEffect(() => { setSel(null); setView(null); }, [album]);
+  useEffect(() => { loadPhotoSwipe(); }, []); // чанк просмотрщика готов к первому тапу
+  const warmCancel = useRef(null);
 
   const photos = man?.photos || [], albums = man?.albums || [];
   const known = useMemo(() => new Set(albums.map((a) => a.id)), [albums]);
@@ -269,6 +210,32 @@ export default function Photos() {
     if (sel) toggle(p.id); else setView(i);
   };
 
+  // Сетка (1300+ превью) не перерисовывается при открытии/листании просмотрщика: меняется только вместе с данными/выделением.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const gridEl = useMemo(() => (
+sorted.length > 0 && <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-0.5 -mx-4 md:mx-0 mb-5 ${sel ? 'pb-28' : ''}`}>
+      {sorted.map((p, i) => (
+        <button key={p.id} type="button" data-pid={p.id}
+          onClick={(e) => onGridClick(e, p, i)}
+          onPointerDown={(e) => { onGridPointerDown(e, p.id); if (!sel) warmCancel.current = warmPhoto(p); }}
+          onPointerMove={onGridPointerMove}
+          onPointerUp={clearPress}
+          onPointerCancel={() => { clearPress(); warmCancel.current?.(); }}
+          onContextMenu={(e) => e.preventDefault()}
+          className="relative aspect-square bg-white/[.04] overflow-hidden touch-manipulation select-none">
+          <img src={rawUrl(p.thumb)} loading="lazy" decoding="async" alt="" draggable={false}
+            className={`w-full h-full object-cover pointer-events-none ${sel?.has(p.id) ? 'opacity-60 scale-95' : ''} transition`} />
+          {isGif(p) && <span className="absolute top-1 left-1 px-1 rounded bg-black/60 text-[10px] font-bold leading-4 text-white">GIF</span>}
+          {sel && (
+            <span className={`absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center ${sel.has(p.id) ? 'bg-sky-500 text-white' : 'bg-black/45 border border-white/80'}`}>
+              {sel.has(p.id) && <Check size={14} strokeWidth={3} />}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  ), [sorted, sel, token]);
+
   const busy = progress && !progress.finished;
   const uploadCard = (
     <Card className={`mb-4 space-y-3 ${dragOver ? 'ring-2 ring-sky-400' : ''}`}>
@@ -332,27 +299,7 @@ export default function Photos() {
         {!sel && uploadCard}
         {!sel && man && album !== ALL && sorted.length > 0 && <OfflinePanel scope={album} title={`Офлайн-доступ: ${title}`} photos={sorted} albumKeys={albumKeys} off={off} online={online} />}
         {sorted.length === 0 && man && <div className="text-center py-16 text-slate-500"><Images className="mx-auto mb-3 opacity-50" size={40} />Пока нет фото{!token && <div className="text-xs mt-1">Подключите загрузку на экране альбомов</div>}</div>}
-        {sorted.length > 0 && <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-0.5 -mx-4 md:mx-0 mb-5 ${sel ? 'pb-28' : ''}`}>
-          {sorted.map((p, i) => (
-            <button key={p.id} type="button"
-              onClick={(e) => onGridClick(e, p, i)}
-              onPointerDown={(e) => onGridPointerDown(e, p.id)}
-              onPointerMove={onGridPointerMove}
-              onPointerUp={clearPress}
-              onPointerCancel={clearPress}
-              onContextMenu={(e) => e.preventDefault()}
-              className="relative aspect-square bg-white/[.04] overflow-hidden touch-manipulation select-none">
-              <img src={rawUrl(p.thumb)} loading="lazy" decoding="async" alt="" draggable={false}
-                className={`w-full h-full object-cover pointer-events-none ${sel?.has(p.id) ? 'opacity-60 scale-95' : ''} transition`} />
-              {isGif(p) && <span className="absolute top-1 left-1 px-1 rounded bg-black/60 text-[10px] font-bold leading-4 text-white">GIF</span>}
-              {sel && (
-                <span className={`absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center ${sel.has(p.id) ? 'bg-sky-500 text-white' : 'bg-black/45 border border-white/80'}`}>
-                  {sel.has(p.id) && <Check size={14} strokeWidth={3} />}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>}
+                {gridEl}
         {sel && <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-4 z-40 px-4 pointer-events-none">
           <div className="pointer-events-auto max-w-xl mx-auto bg-[#121a2b] border border-white/10 rounded-2xl p-2 shadow-xl space-y-2">
             <div className="flex items-center gap-2 px-1">
@@ -376,7 +323,7 @@ export default function Photos() {
           </div>
         </div>}
       </>}
-      {view != null && <Viewer photos={sorted} index={view} setIndex={setView} onClose={() => setView(null)} onDelete={onDelete} canDelete={!!token && !readOnly} />}
+      {view != null && <Viewer photos={sorted} index={view} onClose={() => setView(null)} onDelete={onDelete} canDelete={!!token && !readOnly} />}
     </div>
   );
 }

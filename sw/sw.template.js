@@ -100,7 +100,8 @@ async function assetFirst(req) {
 
 async function photoFirst(req) {
   const cache = await caches.open(PHOTOS);
-  const hit = await cache.match(req.url, { ignoreVary: true }) || await cache.match(req, { ignoreSearch: true, ignoreVary: true });
+  // только точное совпадение URL: ignoreSearch на промахе линейно сканирует весь кэш (тысячи записей) и тормозит открытие фото
+  const hit = await cache.match(req.url, { ignoreVary: true });
   if (hit) return hit;
   try { return await fetch(req); } catch {
     return new Response('', { status: 503, statusText: 'Offline' });

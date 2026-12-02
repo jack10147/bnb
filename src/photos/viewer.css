@@ -1,0 +1,28 @@
+@import 'photoswipe/dist/photoswipe.css';
+
+/* Просмотрщик фото (PhotoSwipe): оформление под тёмную тему сайта, только transform/opacity-анимации. */
+.pswp { --pswp-bg: #000; --pswp-placeholder-bg: #0b0f1a; z-index: 100; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pswp__scroll-wrap, .pswp__container, .pswp__item { touch-action: none; }
+.pswp__img { will-change: transform; -webkit-user-drag: none; }
+.pswp__img--placeholder { filter: none; }
+/* плавная замена превью на полноразмерное фото */
+.pswp__img:not(.pswp__img--placeholder) { animation: bnb-pswp-fade .22s ease-out; }
+@keyframes bnb-pswp-fade { from { opacity: 0; } to { opacity: 1; } }
+html.bnb-pswp-open, html.bnb-pswp-open body { overscroll-behavior: none; overflow: hidden; }
+
+.pswp__top-bar { height: auto; display: flex; align-items: center; gap: 8px; padding: max(env(safe-area-inset-top), 10px) 12px 24px; background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,0)); pointer-events: none; }
+.pswp__top-bar > * { pointer-events: auto; }
+.pswp__top-bar .bnb-btn { flex: none; width: 42px; height: 42px; padding: 0; margin: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; cursor: pointer; text-decoration: none; }
+.pswp__top-bar .bnb-btn:active { background: rgba(255,255,255,.28); }
+.pswp__top-bar .bnb-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pswp__top-bar .bnb-btn--danger { color: #fda4af; }
+.pswp__top-bar .bnb-counter { flex: 1; text-align: center; color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.pswp__top-bar .bnb-spacer { flex: 1; }
+.bnb-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 12px max(env(safe-area-inset-bottom), 12px); text-align: center; font-size: 12px; color: #cbd5e1; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55)); pointer-events: none; z-index: 10; transition: opacity .25s; }
+.pswp--ui-visible .bnb-caption { opacity: 1; }
+.pswp:not(.pswp--ui-visible) .bnb-caption { opacity: 0; }
+.pswp__preloader { display: none; }
+@media (hover: none) { .pswp__button--arrow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pswp__img:not(.pswp__img--placeholder) { animation: none; } }
+.pswp.bnb-dragging .pswp__top-bar, .pswp.bnb-dragging .bnb-caption { opacity: 0 !important; transition: opacity .12s; }
+.pswp__top-bar, .bnb-caption { transition: opacity .2s; }
