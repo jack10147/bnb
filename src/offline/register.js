@@ -2,7 +2,7 @@
 // (localStorage не трогаем: расходы и привычки остаются). Не перезагружаем, пока идёт загрузка/скачивание или пользователь печатает.
 export function registerSW() {
   if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
-  const hadController = !!navigator.serviceWorker.controller;
+  let hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
   const reloadWhenIdle = () => {
     const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
@@ -10,7 +10,8 @@ export function registerSW() {
     tick();
   };
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloading) return; // самая первая установка: перезагрузка не нужна
+    if (!hadController) { hadController = true; return; } // самая первая установка: перезагрузка не нужна
+    if (reloading) return;
     reloading = true; reloadWhenIdle();
   });
   const go = async () => {
