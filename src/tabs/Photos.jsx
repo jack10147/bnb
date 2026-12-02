@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Images, Upload, KeyRound, X, ChevronLeft, ChevronRight, Download, ExternalLink, Trash2, RefreshCw, FolderPlus, Folder, Pencil, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Images, Upload, KeyRound, X, ChevronLeft, ChevronRight, Download, ExternalLink, Trash2, RefreshCw, FolderPlus, Folder, Pencil, Check, ArrowLeft } from 'lucide-react';
 import { Card, SectionHeader } from '../components/ui.jsx';
 import { getToken, setToken, checkToken, loadManifest, deletePhotos, movePhotos, createAlbum, renameAlbum, deleteAlbum, rawUrl, repoSizeKB, isGif, extOf, OWNER, REPO } from '../photos/api.js';
 import { uploadFiles } from '../photos/image.js';
@@ -221,8 +221,35 @@ export default function Photos() {
     if (await run(() => deleteAlbum(token, cur.id, withPhotos))) setAlbum(null);
   };
   const toggle = (id) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
-  const moveSel = async (to) => { if (await run(() => movePhotos(token, [...sel], to === NONE ? null : to))) setSel(null); };
-  const delSel = async () => { if (confirm(`Удалить ${sel.size} фото навсегда?`) && await run(() => deletePhotos(token, [...sel]))) setSel(null); };
+  const allOn = !!(sel && sorted.length && sorted.every((p) => sel.has(p.id)));
+  const toggleAll = () => setSel(allOn ? new Set() : new Set(sorted.map((p) => p.id)));
+  const moveSel = async (to) => { if (!sel?.size) return; if (await run(() => movePhotos(token, [...sel], to === NONE ? null : to))) setSel(null); };
+  const delSel = async () => {
+    const n = sel?.size || 0; if (!n) return;
+    if (!confirm(`Удалить ${n} фото навсегда? Это нельзя отменить.`)) return;
+    if (await run(() => deletePhotos(token, [...sel]))) setSel(null);
+  };
+
+  // Долгое нажатие на фото (телефон) включает режим выбора и отмечает этот кадр.
+  const press = useRef({ timer: null, fired: false, x: 0, y: 0 });
+  const clearPress = () => { clearTimeout(press.current.timer); press.current.timer = null; };
+  const onGridPointerDown = (e, id) => {
+    if (!token || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    press.current.fired = false;
+    press.current.x = e.clientX;
+    press.current.y = e.clientY;
+    clearPress();
+    if (sel) return;
+    press.current.timer = setTimeout(() => { press.current.fired = true; setSel(new Set([id])); }, 500);
+  };
+  const onGridPointerMove = (e) => {
+    if (!press.current.timer) return;
+    if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 12) clearPress();
+  };
+  const onGridClick = (e, p, i) => {
+    if (press.current.fired) { e.preventDefault(); press.current.fired = false; return; }
+    if (sel) toggle(p.id); else setView(i);
+  };
 
   const busy = progress && !progress.finished;
   const uploadCard = (
@@ -267,30 +294,63 @@ export default function Photos() {
         <div className="flex items-center gap-1 mb-4">
           <button onClick={() => setAlbum(null)} className={iconBtn} aria-label="Альбомы"><ArrowLeft size={20} /></button>
           <div className="min-w-0 flex-1"><div className="text-xl font-semibold text-white truncate">{title}</div><div className="text-xs text-slate-500">{sorted.length} фото · {fmtSize(sumBytes(sorted))}</div></div>
-          {token && cur && <><button disabled={busyOp} onClick={rename} className={iconBtn} aria-label="Переименовать"><Pencil size={16} /></button>
+          {token && cur && !sel && <><button disabled={busyOp} onClick={rename} className={iconBtn} aria-label="Переименовать"><Pencil size={16} /></button>
             <button disabled={busyOp} onClick={removeAlbum} className={`${iconBtn} hover:text-rose-300`} aria-label="Удалить альбом"><Trash2 size={16} /></button></>}
-          {token && sorted.length > 0 && <button onClick={() => setSel(sel ? null : new Set())} className="px-3 py-1.5 rounded-xl text-sm text-sky-300 hover:bg-white/[.06]">{sel ? 'Готово' : 'Выбрать'}</button>}
+          {token && sorted.length > 0 && sel && (
+            <button type="button" onClick={toggleAll} className="min-h-[44px] px-3 rounded-xl text-sm text-sky-300 hover:bg-white/[.06] touch-manipulation">
+              {allOn ? 'Снять все' : 'Выбрать все'}
+            </button>
+          )}
+          {token && sorted.length > 0 && (
+            <button type="button" onClick={() => setSel(sel ? null : new Set())} className="min-h-[44px] px-3 rounded-xl text-sm text-sky-300 hover:bg-white/[.06] touch-manipulation">
+              {sel ? 'Готово' : 'Выбрать'}
+            </button>
+          )}
         </div>
+        {sel && <div className="text-xs text-slate-400 -mt-2 mb-3">{sel.size} из {sorted.length} выбрано</div>}
         {!sel && uploadCard}
         {sorted.length === 0 && man && <div className="text-center py-16 text-slate-500"><Images className="mx-auto mb-3 opacity-50" size={40} />Пока нет фото{!token && <div className="text-xs mt-1">Подключите загрузку на экране альбомов</div>}</div>}
-        {sorted.length > 0 && <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-0.5 -mx-4 md:mx-0 mb-5">
+        {sorted.length > 0 && <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-0.5 -mx-4 md:mx-0 mb-5 ${sel ? 'pb-28' : ''}`}>
           {sorted.map((p, i) => (
-            <button key={p.id} onClick={() => (sel ? toggle(p.id) : setView(i))} className="relative aspect-square bg-white/[.04] overflow-hidden">
-              <img src={rawUrl(p.thumb)} loading="lazy" decoding="async" alt="" className={`w-full h-full object-cover ${sel?.has(p.id) ? 'opacity-60 scale-95' : ''} transition`} />
+            <button key={p.id} type="button"
+              onClick={(e) => onGridClick(e, p, i)}
+              onPointerDown={(e) => onGridPointerDown(e, p.id)}
+              onPointerMove={onGridPointerMove}
+              onPointerUp={clearPress}
+              onPointerCancel={clearPress}
+              onContextMenu={(e) => e.preventDefault()}
+              className="relative aspect-square bg-white/[.04] overflow-hidden touch-manipulation select-none">
+              <img src={rawUrl(p.thumb)} loading="lazy" decoding="async" alt="" draggable={false}
+                className={`w-full h-full object-cover pointer-events-none ${sel?.has(p.id) ? 'opacity-60 scale-95' : ''} transition`} />
               {isGif(p) && <span className="absolute top-1 left-1 px-1 rounded bg-black/60 text-[10px] font-bold leading-4 text-white">GIF</span>}
-              {sel && <CheckCircle2 size={22} className={`absolute bottom-1 right-1 ${sel.has(p.id) ? 'text-sky-400 fill-white' : 'text-white/70'}`} />}
+              {sel && (
+                <span className={`absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center ${sel.has(p.id) ? 'bg-sky-500 text-white' : 'bg-black/45 border border-white/80'}`}>
+                  {sel.has(p.id) && <Check size={14} strokeWidth={3} />}
+                </span>
+              )}
             </button>
           ))}
         </div>}
-        {sel && sel.size > 0 && <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-4 z-40 px-4">
-          <div className="max-w-xl mx-auto flex items-center gap-2 bg-[#121a2b] border border-white/10 rounded-2xl p-2 shadow-xl">
-            <span className="text-sm text-slate-300 px-2">{sel.size} выбр.</span>
-            <select disabled={busyOp} value="" onChange={(e) => e.target.value && moveSel(e.target.value)} className="flex-1 min-w-0 bg-white/[.06] text-sm text-white rounded-xl px-2 py-2">
-              <option value="">Переместить в…</option>
-              <option value={NONE}>Без альбома</option>
-              {albums.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
-            <button disabled={busyOp} onClick={delSel} className="p-2 rounded-xl text-rose-300 hover:bg-white/[.06]" aria-label="Удалить выбранные"><Trash2 size={18} /></button>
+        {sel && <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-4 z-40 px-4 pointer-events-none">
+          <div className="pointer-events-auto max-w-xl mx-auto bg-[#121a2b] border border-white/10 rounded-2xl p-2 shadow-xl space-y-2">
+            <div className="flex items-center gap-2 px-1">
+              <span className="text-sm text-slate-300 flex-1">{sel.size} выбрано</span>
+              <button type="button" onClick={toggleAll} className="min-h-[44px] px-3 rounded-xl text-sm text-sky-300 hover:bg-white/[.06] touch-manipulation">
+                {allOn ? 'Снять все' : 'Выбрать все'}
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <select disabled={busyOp || !sel.size} value="" onChange={(e) => e.target.value && moveSel(e.target.value)}
+                className="flex-1 min-w-0 min-h-[44px] bg-white/[.06] text-sm text-white rounded-xl px-3 touch-manipulation disabled:opacity-40">
+                <option value="">Переместить в…</option>
+                <option value={NONE}>Без альбома</option>
+                {albums.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
+              <button type="button" disabled={busyOp || !sel.size} onClick={delSel}
+                className="min-h-[44px] px-3 rounded-xl text-sm font-medium text-rose-300 hover:bg-white/[.06] disabled:opacity-40 touch-manipulation whitespace-nowrap">
+                Удалить ({sel.size})
+              </button>
+            </div>
           </div>
         </div>}
       </>}
