@@ -3,6 +3,9 @@ import { Images, Upload, KeyRound, X, ChevronLeft, ChevronRight, Download, Exter
 import { Card, SectionHeader } from '../components/ui.jsx';
 import { getToken, setToken, checkToken, loadManifest, deletePhotos, movePhotos, createAlbum, renameAlbum, deleteAlbum, rawUrl, repoSizeKB, isGif, extOf, OWNER, REPO } from '../photos/api.js';
 import { uploadFiles } from '../photos/image.js';
+import useOnline from '../offline/useOnline.js';
+import useOfflinePhotos from '../offline/useOfflinePhotos.js';
+import OfflinePanel from '../offline/OfflinePanel.jsx';
 
 const dateOf = (p) => p.takenAt || p.uploadedAt || '';
 
@@ -181,25 +184,34 @@ export default function Photos() {
   const sorted = useMemo(() => (album === ALL || !album ? all : all.filter((p) => albumOf(p) === album)), [all, album, known]);
   const cur = albums.find((a) => a.id === album);
   const title = album === ALL ? 'Все фото' : album === NONE ? 'Без альбома' : cur?.name;
+  const online = useOnline();
+  const readOnly = !online || !!man?.offline; // без сети только просмотр
+  const off = useOfflinePhotos(man, albumOf, online);
+  const albumKeys = useMemo(() => [...albums.map((a) => a.id), NONE], [albums]);
+  const offNote = readOnly && <div className="mb-3 text-xs text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-xl px-3 py-2">Нет сети: показаны сохранённые фото. Загрузка, удаление и перенос недоступны, пока не появится интернет.</div>;
 
   const run = async (fn) => {
     setBusyOp(true);
-    try { const r = await fn(); if (r?.photos) setMan(r); return r; }
+    try { const r = await fn(); if (r?.photos) setMan({ ...r, loaded: true }); return r; }
     catch (e) { alert(`Ошибка: ${e.message}`); }
     finally { setBusyOp(false); }
   };
 
   const upload = async (list) => {
+    if (readOnly) return;
     const files = [...list].filter((f) => f.type.startsWith('image/') || /\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name));
     if (!files.length || (progress && !progress.finished)) return;
     setProgress({ done: 0, total: files.length, errors: [], staged: 0 });
+    window.__bnbBusy = (window.__bnbBusy || 0) + 1;
     try { await uploadFiles(token, files, (s) => setProgress((o) => ({ ...o, ...s })), cur ? cur.id : null); }
     catch (e) { setProgress((o) => ({ ...o, errors: [...(o?.errors || []), { name: 'GitHub', error: e.message }] })); }
     setProgress((o) => ({ ...o, finished: true }));
+    window.__bnbBusy = Math.max(0, (window.__bnbBusy || 1) - 1);
     load();
   };
 
   const onDelete = async (p) => {
+    if (readOnly) return;
     if (!confirm('Удалить это фото навсегда?')) return;
     const r = await run(() => deletePhotos(token, [p.id]));
     if (!r) return;
@@ -207,6 +219,7 @@ export default function Photos() {
     if (!left) setView(null); else setView((i) => Math.min(i, left - 1));
   };
   const newAlbum = async () => {
+    if (readOnly) return;
     const name = prompt('Название альбома'); if (!name?.trim()) return;
     const r = await run(() => createAlbum(token, name.trim()));
     if (r) setAlbum(r.id);
@@ -223,9 +236,9 @@ export default function Photos() {
   const toggle = (id) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const allOn = !!(sel && sorted.length && sorted.every((p) => sel.has(p.id)));
   const toggleAll = () => setSel(allOn ? new Set() : new Set(sorted.map((p) => p.id)));
-  const moveSel = async (to) => { if (!sel?.size) return; if (await run(() => movePhotos(token, [...sel], to === NONE ? null : to))) setSel(null); };
+  const moveSel = async (to) => { if (!sel?.size || readOnly) return; if (await run(() => movePhotos(token, [...sel], to === NONE ? null : to))) setSel(null); };
   const delSel = async () => {
-    const n = sel?.size || 0; if (!n) return;
+    const n = sel?.size || 0; if (!n || readOnly) return;
     if (!confirm(`Удалить ${n} фото навсегда? Это нельзя отменить.`)) return;
     if (await run(() => deletePhotos(token, [...sel]))) setSel(null);
   };
@@ -256,7 +269,7 @@ export default function Photos() {
     <Card className={`mb-4 space-y-3 ${dragOver ? 'ring-2 ring-sky-400' : ''}`}>
       {token && album && <>
         <input ref={input} type="file" multiple accept="image/*,image/gif,.gif" className="hidden" onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
-        <button disabled={busy} onClick={() => input.current?.click()}
+        <button disabled={busy || readOnly} onClick={() => input.current?.click()}
           className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-sky-500/90 hover:bg-sky-500 text-white font-medium disabled:opacity-60">
           <Upload size={18} /> {busy ? 'Загрузка…' : `Загрузить фото${cur ? ` в «${cur.name}»` : ''}`}
         </button>
@@ -274,28 +287,30 @@ export default function Photos() {
   const iconBtn = 'p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[.06] disabled:opacity-40';
 
   return (
-    <div onDragOver={(e) => { if (!token || !album) return; e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => { if (!token || !album) return; e.preventDefault(); setDragOver(false); upload(e.dataTransfer.files); }}>
+    <div onDragOver={(e) => { if (!token || !album || readOnly) return; e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)}
+      onDrop={(e) => { if (!token || !album || readOnly) return; e.preventDefault(); setDragOver(false); upload(e.dataTransfer.files); }}>
       {!album ? <>
         <SectionHeader title="Фотки" subtitle={man ? `${photos.length} фото · ${albums.length} альб.` : 'Загрузка…'}
           right={<div className="flex gap-1">
-            {token && <button disabled={busyOp} onClick={newAlbum} className={iconBtn} aria-label="Новый альбом"><FolderPlus size={18} /></button>}
+            {token && <button disabled={busyOp || readOnly} onClick={newAlbum} className={iconBtn} aria-label="Новый альбом"><FolderPlus size={18} /></button>}
             <button onClick={load} aria-label="Обновить" className={iconBtn}><RefreshCw size={16} /></button></div>} />
         {man && <StorageCard used={sumBytes(photos)} count={photos.length} repoKB={repoKB} />}
+        {offNote}
         {uploadCard}
+        {man && <OfflinePanel scope="all" title="Офлайн-доступ ко всем фото" photos={photos} albumKeys={albumKeys} off={off} online={online} />}
         {err && <div className="text-sm text-rose-300 mb-3">{err}</div>}
         {man && <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3">
           <AlbumCard name="Все фото" count={photos.length} bytes={sumBytes(photos)} cover={all[0]} onClick={() => setAlbum(ALL)} />
           {(all.some((p) => albumOf(p) === NONE) || !albums.length) && <AlbumCard name="Без альбома" count={all.filter((p) => albumOf(p) === NONE).length} bytes={sumBytes(all.filter((p) => albumOf(p) === NONE))} cover={all.find((p) => albumOf(p) === NONE)} onClick={() => setAlbum(NONE)} />}
           {albums.map((a) => { const ps = all.filter((p) => p.album === a.id); return <AlbumCard key={a.id} name={a.name} count={ps.length} bytes={sumBytes(ps)} cover={ps[0]} onClick={() => setAlbum(a.id)} />; })}
-          {token && <button disabled={busyOp} onClick={newAlbum} className="text-left"><div className="aspect-square rounded-2xl border-2 border-dashed border-white/10 flex items-center justify-center text-slate-500"><FolderPlus size={32} /></div><div className="mt-1.5 text-sm text-slate-400">Новый альбом</div></button>}
+          {token && <button disabled={busyOp || readOnly} onClick={newAlbum} className="text-left disabled:opacity-40"><div className="aspect-square rounded-2xl border-2 border-dashed border-white/10 flex items-center justify-center text-slate-500"><FolderPlus size={32} /></div><div className="mt-1.5 text-sm text-slate-400">Новый альбом</div></button>}
         </div>}
       </> : <>
         <div className="flex items-center gap-1 mb-4">
           <button onClick={() => setAlbum(null)} className={iconBtn} aria-label="Альбомы"><ArrowLeft size={20} /></button>
           <div className="min-w-0 flex-1"><div className="text-xl font-semibold text-white truncate">{title}</div><div className="text-xs text-slate-500">{sorted.length} фото · {fmtSize(sumBytes(sorted))}</div></div>
-          {token && cur && !sel && <><button disabled={busyOp} onClick={rename} className={iconBtn} aria-label="Переименовать"><Pencil size={16} /></button>
-            <button disabled={busyOp} onClick={removeAlbum} className={`${iconBtn} hover:text-rose-300`} aria-label="Удалить альбом"><Trash2 size={16} /></button></>}
+          {token && cur && !sel && <><button disabled={busyOp || readOnly} onClick={rename} className={iconBtn} aria-label="Переименовать"><Pencil size={16} /></button>
+            <button disabled={busyOp || readOnly} onClick={removeAlbum} className={`${iconBtn} hover:text-rose-300`} aria-label="Удалить альбом"><Trash2 size={16} /></button></>}
           {token && sorted.length > 0 && sel && (
             <button type="button" onClick={toggleAll} className="min-h-[44px] px-3 rounded-xl text-sm text-sky-300 hover:bg-white/[.06] touch-manipulation">
               {allOn ? 'Снять все' : 'Выбрать все'}
@@ -308,7 +323,9 @@ export default function Photos() {
           )}
         </div>
         {sel && <div className="text-xs text-slate-400 -mt-2 mb-3">{sel.size} из {sorted.length} выбрано</div>}
+        {offNote}
         {!sel && uploadCard}
+        {!sel && man && album !== ALL && sorted.length > 0 && <OfflinePanel scope={album} title={`Офлайн-доступ: ${title}`} photos={sorted} albumKeys={albumKeys} off={off} online={online} />}
         {sorted.length === 0 && man && <div className="text-center py-16 text-slate-500"><Images className="mx-auto mb-3 opacity-50" size={40} />Пока нет фото{!token && <div className="text-xs mt-1">Подключите загрузку на экране альбомов</div>}</div>}
         {sorted.length > 0 && <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-0.5 -mx-4 md:mx-0 mb-5 ${sel ? 'pb-28' : ''}`}>
           {sorted.map((p, i) => (
@@ -340,13 +357,13 @@ export default function Photos() {
               </button>
             </div>
             <div className="flex items-center gap-2">
-              <select disabled={busyOp || !sel.size} value="" onChange={(e) => e.target.value && moveSel(e.target.value)}
+              <select disabled={busyOp || readOnly || !sel.size} value="" onChange={(e) => e.target.value && moveSel(e.target.value)}
                 className="flex-1 min-w-0 min-h-[44px] bg-white/[.06] text-sm text-white rounded-xl px-3 touch-manipulation disabled:opacity-40">
                 <option value="">Переместить в…</option>
                 <option value={NONE}>Без альбома</option>
                 {albums.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
-              <button type="button" disabled={busyOp || !sel.size} onClick={delSel}
+              <button type="button" disabled={busyOp || readOnly || !sel.size} onClick={delSel}
                 className="min-h-[44px] px-3 rounded-xl text-sm font-medium text-rose-300 hover:bg-white/[.06] disabled:opacity-40 touch-manipulation whitespace-nowrap">
                 Удалить ({sel.size})
               </button>
@@ -354,7 +371,7 @@ export default function Photos() {
           </div>
         </div>}
       </>}
-      {view != null && <Viewer photos={sorted} index={view} setIndex={setView} onClose={() => setView(null)} onDelete={onDelete} canDelete={!!token} />}
+      {view != null && <Viewer photos={sorted} index={view} setIndex={setView} onClose={() => setView(null)} onDelete={onDelete} canDelete={!!token && !readOnly} />}
     </div>
   );
 }

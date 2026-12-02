@@ -1,3 +1,4 @@
+import { saveManifest, loadSavedManifest } from '../offline/meta.js';
 // Хранилище фото: публичный репозиторий GitHub (jack10147/bnb-photos).
 // Чтение — без токена (raw по SHA коммита), запись — fine-grained токен из localStorage этого устройства.
 export const OWNER = 'jack10147';
@@ -40,7 +41,7 @@ async function manifestAt(sha) {
 
 // Свежий манифест: SHA ветки через API (по нему raw неизменяем и не кешируется устаревшим),
 // при лимите API без токена — raw ветки с cache-bust.
-export async function loadManifest(token = getToken()) {
+async function loadManifestOnline(token) {
   try {
     const sha = await headSha(token);
     return { sha, ...(await manifestAt(sha)) };
@@ -49,6 +50,20 @@ export async function loadManifest(token = getToken()) {
     const r = await fetch(`${rawUrl('photos.json')}?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) throw new Error(`photos.json: HTTP ${r.status}`);
     return { sha: null, ...norm(await r.json()) };
+  }
+}
+
+// Онлайн — свежий манифест (и копия в Cache Storage); без сети — последняя сохранённая копия (offline: true).
+export async function loadManifest(token = getToken()) {
+  try {
+    const m = await loadManifestOnline(token);
+    saveManifest(m);
+    return { ...m, loaded: true };
+  } catch (e) {
+    if (token && (e.status === 401 || e.status === 403)) throw e;
+    const saved = await loadSavedManifest();
+    if (!saved) throw e;
+    return { sha: null, ...norm(saved), offline: true };
   }
 }
 

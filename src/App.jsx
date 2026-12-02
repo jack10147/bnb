@@ -10,6 +10,8 @@ import Nutrition from './tabs/Nutrition.jsx';
 import Finance from './tabs/Finance.jsx';
 import Photos from './tabs/Photos.jsx';
 import Intro from './components/Intro.jsx';
+import useOnline from './offline/useOnline.js';
+import { WifiOff } from 'lucide-react';
 
 const TABS = [
   { id: 'overview', label: 'Обзор', icon: LayoutDashboard, C: Overview },
@@ -33,6 +35,7 @@ export default function App() {
   const [tab, setTab] = useState(tabFromHash());
   const [habitTaps, setHabitTaps] = useState(readHabitTaps);
   const [showIntro, setShowIntro] = useState(false);
+  const online = useOnline();
 
   useEffect(() => {
     try {
@@ -107,6 +110,7 @@ export default function App() {
             <div>Алматы</div>
           </div>
         </div>
+        {!online && <div role="status" className="flex items-center justify-center gap-1.5 bg-amber-500/15 border-t border-amber-400/20 text-amber-200 text-xs py-1"><WifiOff size={13} /> Нет сети — офлайн-режим: сайт открыт из памяти телефона</div>}
       </header>
 
       <main className="max-w-7xl mx-auto px-4 pt-5 md:pt-8">
