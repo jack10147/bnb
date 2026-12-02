@@ -5,6 +5,7 @@ const PHOTOS = 'bnb-photos-v1';             // фото для офлайна: �
 const PRECACHE = __PRECACHE__;
 const SCOPE = new URL(self.registration.scope);
 const abs = (p) => new URL(p, SCOPE).href;
+const bare = (u) => String(u).split('#')[0].split('?')[0];
 const RAW = 'https://raw.githubusercontent.com/jack10147/bnb-photos/';
 
 self.addEventListener('install', (e) => {
@@ -28,37 +29,78 @@ const withTimeout = (req, ms) => {
   return fetch(req, { signal: ctl.signal }).finally(() => clearTimeout(t));
 };
 
+async function shellMatch(url) {
+  const key = bare(url);
+  const names = [SHELL, ...((await caches.keys()).filter((n) => n.startsWith('bnb-shell-')))];
+  const seen = new Set();
+  for (const name of names) {
+    if (seen.has(name)) continue; seen.add(name);
+    try {
+      const cache = await caches.open(name);
+      const hit = await cache.match(key, { ignoreSearch: true, ignoreVary: true })
+        || await cache.match(url, { ignoreSearch: true, ignoreVary: true });
+      if (hit) return hit;
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
 async function navigate(req) {
-  const cache = await caches.open(SHELL);
   try {
     const r = await withTimeout(req, 4000);
-    if (r.ok) { cache.put(abs('index.html'), r.clone()); return r; }
+    if (r.ok) {
+      try { await (await caches.open(SHELL)).put(abs('index.html'), r.clone()); } catch { /* ignore */ }
+      return r;
+    }
   } catch { /* офлайн или медленная сеть */ }
-  return (await cache.match(abs('index.html'))) || (await cache.match(abs(''))) || Response.error();
+  return (await shellMatch(abs('index.html')))
+    || (await shellMatch(abs('')))
+    || (await shellMatch(SCOPE.href))
+    || new Response('Офлайн: откройте сайт один раз с интернетом', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}
+
+async function cachedData(key) {
+  return (await shellMatch(key))
+    || (await caches.open('bnb-data-v1').then((c) => c.match(key, { ignoreSearch: true })).catch(() => null));
 }
 
 async function networkFirst(req, key) {
+  if (self.navigator && self.navigator.onLine === false) {
+    return (await cachedData(key)) || new Response('{"error":"offline"}', { status: 503, headers: { 'Content-Type': 'application/json' } });
+  }
   const cache = await caches.open(SHELL);
   try {
-    const r = await withTimeout(req, 5000);
-    if (r.ok) { cache.put(key, r.clone()); return r; }
+    const r = await withTimeout(new Request(key, { cache: 'no-store' }), 5000);
+    if (r.ok) {
+      try { await cache.put(key, r.clone()); } catch { /* no-store / квота */ }
+      return r;
+    }
   } catch { /* офлайн */ }
-  return (await cache.match(key)) || Response.error();
+  return (await cachedData(key))
+    || new Response('{"error":"offline"}', { status: 503, headers: { 'Content-Type': 'application/json' } });
 }
 
 async function assetFirst(req) {
-  const cache = await caches.open(SHELL);
-  const hit = await cache.match(req, { ignoreSearch: true });
+  const hit = await shellMatch(req.url);
   if (hit) return hit;
-  const r = await fetch(req);
-  if (r.ok && r.type === 'basic') cache.put(req, r.clone());
-  return r;
+  try {
+    const r = await fetch(req);
+    if (r.ok && (r.type === 'basic' || r.type === 'cors')) {
+      try { await (await caches.open(SHELL)).put(bare(req.url), r.clone()); } catch { /* ignore */ }
+    }
+    return r;
+  } catch {
+    return new Response('', { status: 503, statusText: 'Offline' });
+  }
 }
 
 async function photoFirst(req) {
   const cache = await caches.open(PHOTOS);
-  const hit = await cache.match(req.url, { ignoreVary: true });
-  return hit || fetch(req);
+  const hit = await cache.match(req.url, { ignoreVary: true }) || await cache.match(req, { ignoreSearch: true, ignoreVary: true });
+  if (hit) return hit;
+  try { return await fetch(req); } catch {
+    return new Response('', { status: 503, statusText: 'Offline' });
+  }
 }
 
 self.addEventListener('fetch', (e) => {
@@ -67,7 +109,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === SCOPE.origin && url.pathname.startsWith(SCOPE.pathname)) {
     if (url.pathname.endsWith('/sw.js')) return;
-    if (req.mode === 'navigate') return e.respondWith(navigate(req));
+    if (req.mode === 'navigate' || req.destination === 'document') return e.respondWith(navigate(req));
     if (url.pathname.endsWith('/data/data.json')) return e.respondWith(networkFirst(req, abs('data/data.json')));
     return e.respondWith(assetFirst(req));
   }

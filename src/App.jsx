@@ -29,6 +29,37 @@ const tabFromHash = () => {
   return TABS.some((t) => t.id === h) ? h : 'overview';
 };
 
+
+const DATA_CACHE = 'bnb-data-v1';
+const DATA_URL = './data/data.json';
+
+// Свежий data.json из сети, при ошибке — последняя копия из Cache Storage (не localStorage).
+async function readCachedData() {
+  if (typeof caches === 'undefined') return null;
+  const urls = [DATA_URL, new URL(DATA_URL, window.location.href).href];
+  try {
+    for (const name of await caches.keys()) {
+      const c = await caches.open(name);
+      for (const u of urls) {
+        const hit = await c.match(u, { ignoreSearch: true });
+        if (hit) return hit.json();
+      }
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+
+async function fetchFreshData() {
+  const r = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = await r.json();
+  try {
+    const c = await caches.open(DATA_CACHE);
+    await c.put(DATA_URL, new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } }));
+  } catch { /* приватный режим / квота */ }
+  return j;
+}
+
 export default function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -47,13 +78,32 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetch(`./data/data.json?v=${Date.now()}`, { cache: 'no-store' })
-      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then(setData)
-      .catch((e) => setError(e.message));
+    let cancelled = false;
+    const load = async ({ allowError = true } = {}) => {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (offline) {
+        const cached = await readCachedData();
+        if (cached && !cancelled) { setData(cached); setError(null); return; }
+      }
+      try {
+        const j = await fetchFreshData();
+        if (!cancelled) { setData(j); setError(null); }
+      } catch (e) {
+        const cached = await readCachedData();
+        if (cached && !cancelled) { setData(cached); setError(null); return; }
+        if (allowError && !cancelled) setError(e.message);
+      }
+    };
+    load();
+    const onOnline = () => load({ allowError: false });
     const onHash = () => { setTab(tabFromHash()); window.scrollTo({ top: 0 }); };
+    window.addEventListener('online', onOnline);
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('hashchange', onHash);
+    };
   }, []);
 
   // meta.hideFinance: #/finance ведёт на Обзор
@@ -64,7 +114,7 @@ export default function App() {
     setTab('overview');
   }, [hideFinance, tab]);
 
-  if (error) return <div className="p-8 text-rose-300">Не удалось загрузить data/data.json: {error}</div>;
+  if (error) return <div className="p-8 text-rose-300">Не удалось загрузить данные сайта (нужен хотя бы один заход с интернетом). {error}</div>;
   if (!data) return <div className="min-h-screen flex items-center justify-center text-slate-400"><Snowflake className="animate-spin mr-2" size={18} /> Загрузка…</div>;
 
   const view = applyHabitTaps(data, habitTaps);
@@ -110,7 +160,7 @@ export default function App() {
             <div>Алматы</div>
           </div>
         </div>
-        {!online && <div role="status" className="flex items-center justify-center gap-1.5 bg-amber-500/15 border-t border-amber-400/20 text-amber-200 text-xs py-1"><WifiOff size={13} /> Нет сети — офлайн-режим: сайт открыт из памяти телефона</div>}
+        {!online && <div role="status" className="flex items-center justify-center gap-1.5 bg-amber-500/15 border-t border-amber-400/20 text-amber-200 text-xs py-1.5 px-3 text-center"><WifiOff size={13} className="shrink-0" /> Нет сети — можно пользоваться, всё сохраняется на этом телефоне</div>}
       </header>
 
       <main className="max-w-7xl mx-auto px-4 pt-5 md:pt-8">
