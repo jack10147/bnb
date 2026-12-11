@@ -49,14 +49,28 @@ async function shellMatch(url) {
   return null;
 }
 
+// Отдельные страницы без приложения (секундомер /timer/): отдаются как есть, не как SPA.
+const STANDALONE = ['timer', 'timer/', 'timer/index.html'];
+const isStandalonePage = (u) => {
+  const p = new URL(u).pathname;
+  return p.startsWith(SCOPE.pathname) && STANDALONE.includes(p.slice(SCOPE.pathname.length));
+};
+
 async function navigate(req) {
   try {
     const r = await withTimeout(req, 4000);
     if (r.ok) {
-      try { await (await caches.open(SHELL)).put(abs('index.html'), r.clone()); } catch { /* ignore */ }
+      // отдельные страницы (например /timer/) не должны перезаписывать оболочку приложения
+      if (!isStandalonePage(req.url)) {
+        try { await (await caches.open(SHELL)).put(abs('index.html'), r.clone()); } catch { /* ignore */ }
+      }
       return r;
     }
   } catch { /* офлайн или медленная сеть */ }
+  if (isStandalonePage(req.url)) {
+    const hit = await shellMatch(abs('timer/index.html'));
+    if (hit) return hit;
+  }
   return (await shellMatch(abs('index.html')))
     || (await shellMatch(abs('')))
     || (await shellMatch(SCOPE.href))

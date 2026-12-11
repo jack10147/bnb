@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>00:00 · Фокус</title>
+<style>
+  :root {
+    --grey-fill: #333333;
+    --grey-ring: #8e8e93;
+    --grey-text: #ffffff;
+    --green-fill: #0a3a17;
+    --green: #30d158;
+    --red-fill: #3a0f0e;
+    --red: #ff453a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #000; color: #fff;
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.idle, body.idle * { cursor: none !important; }
+
+  #stage { position: fixed; inset: 0; overflow: hidden; }
+
+  #clock {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, 0);
+    white-space: nowrap;
+    font-weight: 200;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-size: 100px; /* replaced by JS */
+  }
+  #clock .frac { font-size: 0.62em; letter-spacing: 0; }
+  #clock .sep { display: inline-block; }
+
+  #controls {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    pointer-events: none;
+    transition: opacity .45s ease;
+    padding: 0 var(--pad, 12px) var(--pad, 12px);
+  }
+  body.idle #controls { opacity: 0; }
+
+  .btn {
+    pointer-events: auto;
+    --d: 64px;
+    width: var(--d); height: var(--d);
+    border-radius: 50%;
+    border: none; outline: none;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit;
+    font-size: calc(var(--d) * 0.19);
+    font-weight: 400;
+    cursor: pointer;
+    background: var(--grey-fill);
+    color: var(--grey-text);
+    transition: filter .12s ease, opacity .25s ease, transform .08s ease;
+  }
+  /* double ring: gap (black) + outer ring */
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--d) * -0.07);
+    border-radius: 50%;
+    border: max(1px, calc(var(--d) * 0.022)) solid var(--grey-ring);
+  }
+  .btn:active { filter: brightness(1.6); transform: scale(0.97); }
+  .btn:focus-visible { outline: none; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn:disabled:active { filter: none; transform: none; }
+
+  #toggle.start { background: var(--green-fill); color: var(--green); }
+  #toggle.start::before { border-color: var(--green); }
+  #toggle.stop  { background: var(--red-fill); color: var(--red); }
+  #toggle.stop::before { border-color: var(--red); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="clock" aria-live="off"></div>
+  <div id="controls">
+    <button class="btn" id="reset" type="button" tabindex="-1">Сброс</button>
+    <button class="btn start" id="toggle" type="button" tabindex="-1">Старт</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'focus-stopwatch-v1';
+  var clockEl = document.getElementById('clock');
+  var resetBtn = document.getElementById('reset');
+  var toggleBtn = document.getElementById('toggle');
+
+  // ---------- state ----------
+  // accumulated: ms counted before the current run
+  // startedAt: Date.now() when the current run began (only if running)
+  var state = { running: false, startedAt: null, accumulated: 0 };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      state.running = !!s.running;
+      state.startedAt = (typeof s.startedAt === 'number') ? s.startedAt : null;
+      state.accumulated = (typeof s.accumulated === 'number' && s.accumulated >= 0) ? s.accumulated : 0;
+      if (state.running && state.startedAt === null) state.running = false;
+    } catch (e) { /* ignore corrupted storage */ }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function elapsed() {
+    var ms = state.accumulated;
+    if (state.running && state.startedAt !== null) {
+      var d = Date.now() - state.startedAt;
+      if (d > 0) ms += d; // guard against clock going backwards
+    }
+    return ms;
+  }
+
+  // ---------- actions ----------
+  function start() {
+    if (state.running) return;
+    state.running = true;
+    state.startedAt = Date.now();
+    save(); updateButtons(); loop();
+  }
+  function stop() {
+    if (!state.running) return;
+    state.accumulated = elapsed();
+    state.running = false;
+    state.startedAt = null;
+    save(); updateButtons(); render(true);
+  }
+  function toggle() { state.running ? stop() : start(); }
+  function reset() {
+    if (state.running) return;          // like iPhone: reset only when stopped
+    state.accumulated = 0;
+    state.startedAt = null;
+    save(); updateButtons(); render(true);
+  }
+
+  function updateButtons() {
+    var ms = elapsed();
+    if (state.running) {
+      toggleBtn.textContent = 'Стоп';
+      toggleBtn.className = 'btn stop';
+    } else {
+      toggleBtn.textContent = 'Старт';
+      toggleBtn.className = 'btn start';
+    }
+    resetBtn.disabled = state.running || ms <= 0;
+  }
+
+  // ---------- formatting ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  // Under 1 h: MM:SS,cc (iPhone style). From 1 h: H:MM:SS (calm, no hundredths).
+  function parts(ms) {
+    var totalSec = Math.floor(ms / 1000);
+    var h = Math.floor(totalSec / 3600);
+    var m = Math.floor(totalSec / 60) % 60;
+    var s = totalSec % 60;
+    if (h >= 1) {
+      return { main: h + ':' + pad(m) + ':' + pad(s), frac: null, title: h + ':' + pad(m) + ':' + pad(s) };
+    }
+    var cs = Math.floor((ms % 1000) / 10);
+    return { main: pad(Math.floor(totalSec / 60)) + ':' + pad(s), frac: ',' + pad(cs),
+             title: pad(Math.floor(totalSec / 60)) + ':' + pad(s) };
+  }
+
+  var lastHTML = '';
+  var lastFormat = '';
+  function render(force) {
+    var p = parts(elapsed());
+    var html = esc(p.main) + (p.frac ? '<span class="frac">' + esc(p.frac) + '</span>' : '');
+    if (html !== lastHTML || force) {
+      clockEl.innerHTML = html;
+      lastHTML = html;
+      var fmt = (p.frac ? 'cs' : 'h') + p.main.length;
+      if (fmt !== lastFormat || force) { lastFormat = fmt; fit(); }
+    }
+    var t = p.title + ' · Фокус';
+    if (document.title !== t) document.title = t;
+  }
+  function esc(s) { return s.replace(/:/g, '<span class="sep">:</span>'); }
+
+  // ---------- fit digits to window ----------
+  // Measures the real ink box of the digits (glyph bounds + advance width) at a
+  // reference font size, then scales so the ink fills the window, keeping clear
+  // of the corner buttons at the bottom.
+  var REF = 200;
+  function inkBox() {
+    clockEl.style.fontSize = REF + 'px';
+    var r = clockEl.getBoundingClientRect();
+    var cs = getComputedStyle(clockEl);
+    var ctx = inkBox.ctx || (inkBox.ctx = document.createElement('canvas').getContext('2d'));
+    ctx.font = cs.fontWeight + ' ' + REF + 'px ' + cs.fontFamily;
+    var fracEl = clockEl.querySelector('.frac');
+    var full = clockEl.textContent;
+    var mainText = fracEl ? full.slice(0, full.length - fracEl.textContent.length) : full;
+    var m = ctx.measureText(mainText);
+    var asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+    if (fracEl) {
+      ctx.font = cs.fontWeight + ' ' + (REF * 0.62) + 'px ' + cs.fontFamily;
+      var mf = ctx.measureText(fracEl.textContent);
+      asc = Math.max(asc, mf.actualBoundingBoxAscent);
+      desc = Math.max(desc, mf.actualBoundingBoxDescent);
+      ctx.font = cs.fontWeight + ' ' + REF + 'px ' + cs.fontFamily;
+    }
+    if (!(asc > 0)) { asc = REF * 0.36; desc = 0; }   // fallback
+    // baseline position inside the element box
+    var fmAsc = m.fontBoundingBoxAscent, fmDesc = m.fontBoundingBoxDescent;
+    var baseline;
+    if (fmAsc > 0 && fmDesc >= 0) {
+      var contentH = fmAsc + fmDesc;
+      baseline = r.top + (r.height - contentH) / 2 + fmAsc;
+    } else {
+      baseline = r.top + r.height * 0.8;
+    }
+    return { w: r.width, top: baseline - asc, bottom: baseline + Math.max(desc, 0), boxTop: r.top };
+  }
+
+  function fit() {
+    var W = window.innerWidth, H = window.innerHeight;
+
+    // buttons: small relative to the window, a bit bigger when there is room
+    var d = Math.max(26, Math.min(Math.min(W, H) * 0.17, W * 0.16, 92));
+    resetBtn.style.setProperty('--d', d + 'px');
+    toggleBtn.style.setProperty('--d', d + 'px');
+    var pad = Math.max(5, d * 0.2);
+    var ring = d * 0.08;                       // outer ring sticks out
+    document.getElementById('controls').style.setProperty('--pad', pad + 'px');
+    var btnTop = H - pad - d - ring;           // top of the outer ring
+
+    var ink = inkBox();
+    var inkH = ink.bottom - ink.top;
+    var marginX = Math.max(4, W * 0.025);
+    var marginY = Math.max(4, H * 0.04);
+
+    // 1) as large as possible: fill width, and fill height
+    var scale = Math.min((W - 2 * marginX) / ink.w, (H - 2 * marginY) / inkH);
+
+    // 2) if the digits would run into the corner buttons, limit height so they
+    //    fit in the band above the buttons (keeps them as wide as possible otherwise)
+    var bandTop = marginY, bandBottom = btnTop - Math.max(4, H * 0.025);
+    var fitsBand = function (sc) { return inkH * sc <= bandBottom - bandTop; };
+    // horizontal zones occupied by the corner buttons (including outer ring + gap)
+    var gapX = Math.max(4, W * 0.01);
+    var lb = pad + d + ring + gapX, rb = W - pad - d - ring - gapX;
+    // does the text at scale sc reach into a button's horizontal zone?
+    // uses real glyph ink bounds (side bearings excluded), relative to text centre
+    var inkRel = (function () {
+      var cs = getComputedStyle(clockEl);
+      var ctx = inkBox.ctx;
+      ctx.font = cs.fontWeight + ' ' + REF + 'px ' + cs.fontFamily;
+      var full = clockEl.textContent;
+      var m = ctx.measureText(full);
+      var adv = m.width;
+      var l = -adv / 2 - (m.actualBoundingBoxLeft || 0);
+      var r = -adv / 2 + (m.actualBoundingBoxRight || adv);
+      if (!(m.actualBoundingBoxRight > 0)) { l = -adv / 2; r = adv / 2; }
+      return { l: l, r: r };
+    })();
+    var overlapsButtonsX = function (sc) {
+      var left = W / 2 + inkRel.l * sc, right = W / 2 + inkRel.r * sc;
+      return left < lb || right > rb;
+    };
+    if (overlapsButtonsX(scale) && !fitsBand(scale)) {
+      scale = Math.min(scale, (bandBottom - bandTop) / inkH);
+    }
+
+    var size = REF * scale;
+    clockEl.style.fontSize = size + 'px';
+
+    // vertical placement: centre the ink in the window; only if that would run
+    // into the corner buttons, shift up just enough to clear them.
+    var inkTopRel = (ink.top - ink.boxTop) * scale;     // ink top relative to element top, scaled
+    var inkHs = inkH * scale;
+    var desiredInkTop = (H - inkHs) / 2;
+    var gapB = Math.max(3, H * 0.02);
+    if (overlapsButtonsX(scale) && desiredInkTop + inkHs > btnTop - gapB) {
+      desiredInkTop = Math.max(marginY * 0.5, btnTop - gapB - inkHs);
+    }
+    clockEl.style.top = (desiredInkTop - inkTopRel) + "px";
+    clockEl.style.transform = 'translate(-50%, 0)';
+  }
+
+  // ---------- loop ----------
+  var rafId = null;
+  function loop() {
+    render(false);
+    if (state.running) rafId = requestAnimationFrame(loop);
+    else rafId = null;
+  }
+
+  // ---------- idle (hide buttons + cursor) ----------
+  var idleTimer = null;
+  function wake() {
+    document.body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { document.body.classList.add('idle'); }, 3000);
+  }
+  ['mousemove', 'mousedown', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
+    window.addEventListener(ev, wake, { passive: true });
+  });
+
+  // ---------- input ----------
+  toggleBtn.addEventListener('click', function () { toggle(); toggleBtn.blur(); });
+  resetBtn.addEventListener('click', function () { reset(); resetBtn.blur(); });
+  window.addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') { e.preventDefault(); reset(); }
+  });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+  document.addEventListener('contextmenu', function (e) { /* allow */ });
+
+  window.addEventListener('resize', function () { fit(); });
+  // sync if another tab/window changes the state
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { load(); updateButtons(); render(true); if (state.running && !rafId) loop(); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { render(true); if (state.running && !rafId) loop(); }
+  });
+
+  // ---------- init ----------
+  load();
+  updateButtons();
+  render(true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); });
+  loop();
+  wake();
+})();
+</script>
+</body>
+</html>
