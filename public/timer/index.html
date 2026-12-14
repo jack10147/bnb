@@ -308,6 +308,14 @@
     else rafId = null;
   }
 
+  // ---------- background ticker (tab title keeps counting when tab is hidden) ----------
+  // rAF stops in hidden tabs and page timers get throttled; a worker timer is not.
+  function bgTick() { if (state.running && document.hidden) render(false); }
+  try {
+    var tw = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},1000)'], { type: 'text/javascript' })));
+    tw.onmessage = bgTick;
+  } catch (e) { setInterval(bgTick, 1000); }
+
   // ---------- idle (hide buttons + cursor) ----------
   var idleTimer = null;
   function wake() {
