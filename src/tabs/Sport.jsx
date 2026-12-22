@@ -4,6 +4,8 @@ import { Dumbbell, Trophy, Scale, Timer, Activity } from 'lucide-react';
 import { Card, CardTitle, SectionHeader, Stat, Delta, ChartTooltip, Segmented, Empty, Ring, Bar } from '../components/ui.jsx';
 import MonthCalendar from '../components/MonthCalendar.jsx';
 import Warmup from '../components/Warmup.jsx';
+import {WorkoutLog,ExerciseLibrary} from '../components/WorkoutLog.jsx';
+import Cardio from '../components/Cardio.jsx';
 import TrainingPlan from '../components/TrainingPlan.jsx';
 import Timers from '../components/Timers.jsx';
 import { fmtNum, fmtShort, fmtLong, exerciseSeries, latestWeight, weightGoal, addDays, monthDates } from '../lib.js';
@@ -16,7 +18,7 @@ export default function Sport({ data, model }) {
   const [view, setView] = useState('plan');
   const warmup = data.sport?.warmup || [];
   const dates = model.allDates.filter((d) => d <= model.today);
-  const workouts = dates.filter((d) => model.get(d)?.workout).map((d) => ({ date: d, ...model.get(d).workout }));
+  const workouts = dates.flatMap(date=>{const w=model.get(date)?.workout;return w?(w.sessions||[w]).map((x,i)=>({date,id:x.id||date+':'+i,...x})):[]});
   const totalMin = workouts.reduce((s, w) => s + (w.durationMin || 0), 0);
   const w = latestWeight(data, model);
   const weightSeries = dates.map((d) => ({ label: fmtShort(d), weight: model.get(d)?.weight ?? null })).filter((x) => x.weight != null);
@@ -28,11 +30,12 @@ export default function Sport({ data, model }) {
   const setStr = (s) => s.distanceKm != null ? `${s.distanceKm} км${s.timeMin ? ` · ${s.timeMin} мин` : ''}` : s.weight ? `${s.weight}×${s.reps}` : `${s.reps}`;
 
   return (
-    <div>
+    <div className="sport-shell">
       <SectionHeader title="Спорт" subtitle={view === 'warmup' ? 'Разминка перед тренировкой' : view === 'plan' ? 'Программы и недельный план' : 'Тренировки, рекорды и вес'}
-        right={<Segmented options={[{ value: 'plan', label: 'План' }, { value: 'stats', label: 'Статистика' }, { value: 'warmup', label: 'Разминка' }]} value={view} onChange={setView} />} />
-      {view !== 'plan' && <Timers />}
-      {view === 'plan' ? <><TrainingPlan data={data} model={model} /><details className="card mt-4"><summary className="cursor-pointer font-semibold">Таймеры тренировки</summary><div className="mt-4"><Timers /></div></details></> : view === 'warmup' ? <Warmup items={warmup} /> : <>
+        right={null} />
+      <nav className="sport-nav">{[['plan','План'],['library','Упражнения'],['log','Записать тренировку'],['cardio','Кардио'],['stats','Статистика'],['warmup','Разминка']].map(([id,label])=><button key={id} className={view===id?'sport-selected':''} onClick={()=>setView(id)}>{label}</button>)}</nav>
+      {view === 'stats'||view==='warmup' ? <Timers /> : null}
+      {view === 'library' ? <ExerciseLibrary data={data}/> : view==='log' ? <WorkoutLog data={data} model={model}/> : view==='cardio' ? <Cardio data={data} model={model}/> : view === 'plan' ? <><TrainingPlan data={data} model={model} /><details className="card mt-4"><summary className="cursor-pointer font-semibold">Таймеры тренировки</summary><div className="mt-4"><Timers /></div></details></> : view === 'warmup' ? <Warmup items={warmup} /> : <>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4">
         <Stat label="Тренировок" value={workouts.length} sub={`за ${dates.length} дн.`} icon={Dumbbell} accent="text-sky-400" />
         <Stat label="Время в зале" value={fmtNum(totalMin / 60, 1)} unit="ч" sub={`≈ ${Math.round(totalMin / (workouts.length || 1))} мин за тренировку`} icon={Timer} accent="text-sky-400" />
@@ -134,7 +137,7 @@ export default function Sport({ data, model }) {
         )}
         <div className="grid md:grid-cols-2 gap-3">
           {[...workouts].reverse().map((wk) => (
-            <div key={wk.date} className="rounded-xl bg-white/[.03] border border-white/[.05] p-4">
+            <div key={wk.id} className="rounded-xl bg-white/[.03] border border-white/[.05] p-4">
               <div className="flex items-center justify-between gap-2">
                 <div><div className="text-white font-medium">{wk.type}</div><div className="text-xs text-slate-500">{fmtLong(wk.date)}</div></div>
                 <span className="chip bg-sky-500/15 text-sky-300"><Timer size={12} />{wk.durationMin} мин</span>

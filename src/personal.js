@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-export const KEYS={meals:'winter-arc-meals-v2',programs:'winter-arc-programs-v2',schedule:'winter-arc-schedule-v2',exercises:'winter-arc-exercises-v2',recipes:'winter-arc-recipes-v2',habit:'winter-arc-habit-taps',tasks:'winter-arc-my-tasks',expenses:'winter-arc-expenses',wallet:'winter-arc-wallet-topups'};
+export const KEYS={meals:'winter-arc-meals-v2',programs:'winter-arc-programs-v2',schedule:'winter-arc-schedule-v2',exercises:'winter-arc-exercises-v2',recipes:'winter-arc-recipes-v2',habit:'winter-arc-habit-taps',tasks:'winter-arc-my-tasks',expenses:'winter-arc-expenses',wallet:'winter-arc-wallet-topups',habits:'winter-arc-custom-habits-v3',workouts:'winter-arc-workouts-v3',cardio:'winter-arc-cardio-v3',habitEdits:'winter-arc-habit-edits-v3',taskEdits:'winter-arc-task-edits-v3'};
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 export function read(key,fallback){try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch {return fallback;}}
 export function useLocal(key,fallback){
@@ -20,3 +20,22 @@ export function validateBackup(s){if(s?.version!==1||!s.values||typeof s.values!
 export function mergeBackup(remote){validateBackup(remote);const local=snapshot();const values={};for(const k of Object.values(KEYS)){if(k in local.values||k in remote.values)values[k]=merge(local.values[k],remote.values[k]);}return {version:1,values};}
 export function restore(s){validateBackup(s);for(const [k,v] of Object.entries(s.values)){if(Object.values(KEYS).includes(k))localStorage.setItem(k,JSON.stringify(v));}window.dispatchEvent(new Event('arc-sync'));}
 export function download(name,body,type='application/json'){const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+
+// Personal additions overlay the shipped dataset; the public source is never written.
+export function applyPersonal(data,{habits=[],habitEdits=[],tasks=[],taskEdits=[],workouts=[],exercises=[]}={}){
+ const days={...data.days};
+ const hEdits=new Map(habitEdits.map(x=>[x.id,x]));
+ const allHabits=[...(data.habits||[]).map(h=>({...h,...hEdits.get(h.id)})),...habits];
+ const tEdits=new Map(taskEdits.map(x=>[x.id,x]));
+ const current=(data.taskList?.items||[]).map(t=>({...t,...tEdits.get(String(t.id||t.title))}));
+ for(const t of tasks){const d=days[t.date]||{};days[t.date]={...d,tasks:[...(d.tasks||[]),t]};}
+ for(const t of current){if(t.date){const d=days[t.date]||{};days[t.date]={...d,tasks:(d.tasks||[]).map(x=>(x.id||x.title)===(t.id||t.title)?{...x,done:t.done,title:t.title}:x)};}}
+ for(const row of workouts){const d=days[row.date]||{},old=d.workout;
+   const sessions=old?.sessions|| (old?[{...old,id:'base:'+row.date}]:[]);
+   const all=[...sessions,row], byId=new Map();
+   for(const w of all)for(const e of w.exercises||[]){const item=byId.get(e.id)||{id:e.id,sets:[]};item.sets.push(...(e.sets||[]));byId.set(e.id,item);}
+   days[row.date]={...d,workout:{type:all.map(x=>x.type).join(' · '),durationMin:all.reduce((n,x)=>n+(Number(x.durationMin)||0),0),exercises:[...byId.values()],sessions:all}};
+ }
+ const ex=new Map((data.exercises||[]).map(e=>[e.id,e])); for(const e of exercises)if(!ex.has(e.id))ex.set(e.id,e);
+ return {...data,days,habits:allHabits,exercises:[...ex.values()],taskList:{...data.taskList,items:current}};
+}

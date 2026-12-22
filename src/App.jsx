@@ -6,11 +6,13 @@ import Goals from './tabs/Goals.jsx';
 import Tasks from './tabs/Tasks.jsx';
 import Habits from './tabs/Habits.jsx';
 import Sport from './tabs/Sport.jsx';
+import {STARTERS} from './components/TrainingPlan.jsx';
 import Nutrition from './tabs/Nutrition.jsx';
 import Finance from './tabs/Finance.jsx';
 import Photos from './tabs/Photos.jsx';
-import { KEYS, useLocal, applyMeals } from './personal.js';
+import { KEYS, useLocal, applyMeals, applyPersonal } from './personal.js';
 import SyncPanel from './components/SyncPanel.jsx';
+import usePrivateSync from './components/usePrivateSync.js';
 import useOnline from './offline/useOnline.js';
 import { WifiOff } from 'lucide-react';
 import { useAppUpdate, RefreshButton, UpdateBanner, UpdateToast } from './offline/UpdateBar.jsx';
@@ -38,7 +40,15 @@ export default function App() {
   const [tab, setTab] = useState(tabFromHash());
   const [habitTaps, setHabitTaps] = useState(readHabitTaps);
   const [personalMeals] = useLocal(KEYS.meals, []);
+  const [habits] = useLocal(KEYS.habits, []);
+  const [habitEdits] = useLocal(KEYS.habitEdits, []);
+  const [tasks] = useLocal(KEYS.tasks, []);
+  const [taskEdits] = useLocal(KEYS.taskEdits, []);
+  const [workouts] = useLocal(KEYS.workouts, []);
+  const [personalExercises] = useLocal(KEYS.exercises, []);
+
   const [syncOpen,setSyncOpen]=useState(false);
+  const sync=usePrivateSync();
   useEffect(()=>{const fn=()=>setHabitTaps(readHabitTaps());window.addEventListener('arc-sync',fn);return()=>window.removeEventListener('arc-sync',fn);},[]);
   const online = useOnline();
   const update = useAppUpdate((j) => { setData(j); setError(null); });
@@ -89,7 +99,7 @@ export default function App() {
   );
   if (!data) return <div className="min-h-screen flex items-center justify-center text-slate-400"><Snowflake className="animate-spin mr-2" size={18} /> Загрузка…</div>;
 
-  const view = applyMeals(applyHabitTaps(data, habitTaps), personalMeals);
+  const view = applyMeals(applyHabitTaps(applyPersonal(data,{habits,habitEdits,tasks,taskEdits,workouts,exercises:[...STARTERS.map(e=>({...e,metric:'reps',unit:'повт.'})),...personalExercises]}), habitTaps), personalMeals);
   const model = buildModel(view);
   const { meta } = view;
   const onToggleHabit = (habit) => {
@@ -103,7 +113,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen pb-32 md:pb-10">
-      {syncOpen && <SyncPanel onClose={()=>setSyncOpen(false)} />}
+      {syncOpen && <SyncPanel sync={sync} onClose={()=>setSyncOpen(false)} />}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070b14]/75 border-b border-white/[.06] pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-4 h-14 md:h-16 flex items-center gap-3">
           <a href="#/overview" className="flex items-center gap-2 shrink-0">
@@ -132,7 +142,7 @@ export default function App() {
               <div className="text-slate-300">{fmtLong(model.today)}</div>
               <div>Алматы</div>
             </div>
-            <button className="wa-button wa-small" onClick={()=>setSyncOpen(true)} aria-label="Синхронизация и резервные копии">⇄</button>
+            <button className="wa-button wa-small" onClick={()=>setSyncOpen(true)} aria-label="Синхронизация и резервные копии" title={sync.status}>⇄{sync.config&&<span className="text-[10px]">{sync.busy?'…':'•'}</span>}</button>
             <RefreshButton busy={update.busy} onRefresh={update.onRefresh} />
           </div>
         </div>
