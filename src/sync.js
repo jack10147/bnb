@@ -27,7 +27,7 @@ export function asBackup(records){const values={};for(const key of valid)values[
  for(const [k,r] of Object.entries(records)){const p=getPath(k);if(!p||r.deleted)continue;const [key,a,b]=p;if(key===KEYS.habit){values[key][a]??={};values[key][a][b]=r.value;}else if(key===KEYS.schedule)values[key][a]=r.value;else values[key].push(r.value);}return {version:1,values};}
 function encode(v){const bytes=new TextEncoder().encode(JSON.stringify(v));let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.slice(i,i+8192));return btoa(raw);}
 function decode(v){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v.replace(/\s/g,'')),c=>c.charCodeAt(0))));}
-function canonical(records){return JSON.stringify(Object.fromEntries(Object.entries(records).sort(([a],[b])=>a.localeCompare(b))));}
+export function canonical(records){return JSON.stringify(Object.fromEntries(Object.entries(records).sort(([a],[b])=>a.localeCompare(b))));}
 export async function exchange({repo,token},local,fetcher=fetch,signal){
  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))throw Error('Неверное имя репозитория.');
  const root='https://api.github.com/repos/'+repo,headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'};
@@ -45,5 +45,20 @@ export async function exchange({repo,token},local,fetcher=fetch,signal){
  return merged;
 }
 export function localState(){const meta=read(META,{device:uid(),records:{}});return meta;}
-export function captureLocal(meta=localState()){const existed=read(META,null);const records=capture(meta.records,snapshot().values,meta.device,existed?Date.now():0);const next={device:meta.device,records};localStorage.setItem(META,JSON.stringify(next));return next;}
-export function applyMerged(meta){const old=snapshot(),backup=asBackup(meta.records);localStorage.setItem(META,JSON.stringify(meta));if(!same(old.values,backup.values))restore(backup);}
+export function captureLocal(meta=localState()){
+ const existed=read(META,null),records=capture(meta.records,snapshot().values,meta.device,existed?Date.now():0);
+ const changed=canonical(records)!==canonical(meta.records);
+ const next={...meta,records,pending:Boolean(meta.pending||changed)};
+ if(!existed||!same(meta,next))localStorage.setItem(META,JSON.stringify(next));
+ return next;
+}
+export function applyMerged(meta){
+ const old=snapshot(),backup=asBackup(meta.records),previous=localStorage.getItem(META),changed=!same(old.values,backup.values);
+ // Keep the revision metadata and local entry writes consistent. If browser
+ // storage is full, leave prior records in place and retry rather than
+ // converting a failed restore into deletion tombstones.
+ localStorage.setItem(META,JSON.stringify(meta));
+ try{if(changed)restore(backup,{notify:false});}
+ catch(err){try{if(previous===null)localStorage.removeItem(META);else localStorage.setItem(META,previous);}catch{}throw err;}
+ if(changed)window.dispatchEvent(new Event('arc-sync'));
+}

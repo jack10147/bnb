@@ -18,7 +18,12 @@ const merge=(a,b)=>{if(Array.isArray(a)&&Array.isArray(b)){const m=new Map(a.map
  if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const out={...b};for(const k of Object.keys(a))out[k]=k in b?merge(a[k],b[k]):a[k];return out;}return a??b;};
 export function validateBackup(s){if(s?.version!==1||!s.values||typeof s.values!=='object')throw Error('Неверный формат резервной копии.');for(const [k,v] of Object.entries(s.values))if(Object.values(KEYS).includes(k)){const isMap=[KEYS.schedule,KEYS.habit].includes(k);if(isMap?(!v||typeof v!=='object'||Array.isArray(v)):(!Array.isArray(v)||v.some(r=>!r||typeof r!=='object'||!r.id)))throw Error('Неверный формат данных.');}return s;}
 export function mergeBackup(remote){validateBackup(remote);const local=snapshot();const values={};for(const k of Object.values(KEYS)){if(k in local.values||k in remote.values)values[k]=merge(local.values[k],remote.values[k]);}return {version:1,values};}
-export function restore(s){validateBackup(s);for(const [k,v] of Object.entries(s.values)){if(Object.values(KEYS).includes(k))localStorage.setItem(k,JSON.stringify(v));}window.dispatchEvent(new Event('arc-sync'));}
+export function restore(s,{notify=true}={}){
+ validateBackup(s);const previous=[];
+ try{for(const [k,v] of Object.entries(s.values)){if(!Object.values(KEYS).includes(k))continue;const raw=JSON.stringify(v),before=localStorage.getItem(k);if(raw===before)continue;previous.push([k,before]);localStorage.setItem(k,raw);}}
+ catch(err){for(const [k,old] of previous.reverse()){try{if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);}catch{}}throw err;}
+ if(notify)window.dispatchEvent(new Event('arc-sync'));
+}
 export function download(name,body,type='application/json'){const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 
 // Personal additions overlay the shipped dataset; the public source is never written.

@@ -283,7 +283,7 @@ export function nextHabitValue(habit, current) {
 export function writeHabitTap(today, habitId, value) {
   const all = readHabitTaps();
   all[today] = { ...(all[today] || {}), [habitId]: value };
-  try { localStorage.setItem(HABIT_TAPS_KEY, JSON.stringify(all)); } catch { /* приватный режим */ }
+  try { localStorage.setItem(HABIT_TAPS_KEY, JSON.stringify(all)); window.dispatchEvent(new Event('arc-sync')); } catch { alert('Не удалось сохранить отметку: проверьте память браузера.'); return readHabitTaps(); }
   return all;
 }
 
@@ -315,7 +315,7 @@ export function writeMyTasks(rows) {
     title: String(title || '').trim(),
     done: !!done,
   })).filter((row) => row.id && row.date && row.title);
-  try { localStorage.setItem(MY_TASKS_KEY, JSON.stringify(clean)); } catch { /* приватный режим */ }
+  try { localStorage.setItem(MY_TASKS_KEY, JSON.stringify(clean)); window.dispatchEvent(new Event('arc-sync')); } catch { alert('Не удалось сохранить задачу: проверьте память браузера.'); return readMyTasks(); }
   return clean;
 }
 
@@ -464,7 +464,7 @@ export function writeExpenses(rows) {
     .filter((row) => row && row.id != null && row.date)
     .map((row) => normExpenseRow(row, String(row.date), String(row.id)))
     .filter(Boolean);
-  try { localStorage.setItem(EXPENSES_KEY, JSON.stringify(clean)); } catch { /* приватный режим */ }
+  try { localStorage.setItem(EXPENSES_KEY, JSON.stringify(clean)); window.dispatchEvent(new Event('arc-sync')); } catch { alert('Не удалось сохранить расход: проверьте память браузера.'); return readExpenses(); }
   return clean;
 }
 
@@ -521,7 +521,7 @@ export function readWalletTopups() {
 
 export function writeWalletTopups(rows) {
   const clean = (rows || []).filter((row) => row && row.id != null).map((row) => normTopup(row, String(row.id))).filter(Boolean);
-  try { localStorage.setItem(WALLET_TOPUPS_KEY, JSON.stringify(clean)); } catch { /* приватный режим */ }
+  try { localStorage.setItem(WALLET_TOPUPS_KEY, JSON.stringify(clean)); window.dispatchEvent(new Event('arc-sync')); } catch { alert('Не удалось сохранить пополнение: проверьте память браузера.'); return readWalletTopups(); }
   return clean;
 }
 
