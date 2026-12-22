@@ -1,6 +1,7 @@
 /* Winter Arc: офлайн-режим. Файл генерируется при сборке (vite.config.js), версия: __VERSION__ */
 const VERSION = '__VERSION__';
 const SHELL = `bnb-shell-${VERSION}`;      // оболочка приложения: меняется с каждой сборкой
+const DATA = 'bnb-data-v1';
 const PHOTOS = 'bnb-photos-v1';             // фото для офлайна: НЕ чистится при обновлении сайта
 const PRECACHE = __PRECACHE__;
 const SCOPE = new URL(self.registration.scope);
@@ -18,6 +19,16 @@ self.addEventListener('install', (e) => {
 // Страница сама просит активировать новую версию (кнопка «Обновить» / первое открытие).
 self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING' || e.data?.type === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data?.type === 'OFFLINE_STATUS' && e.ports?.[0]) {
+    e.waitUntil((async () => {
+      try {
+        const cache = await caches.open(SHELL);
+        const found = await Promise.all(PRECACHE.map(p => cache.match(abs(p))));
+        const ready = found.every(Boolean);
+        e.ports[0].postMessage({ready,version:VERSION,files:found.filter(Boolean).length,total:PRECACHE.length});
+      } catch { e.ports[0].postMessage({ready:false,version:VERSION}); }
+    })());
+  }
 });
 
 self.addEventListener('activate', (e) => {
@@ -57,36 +68,30 @@ const isStandalonePage = (u) => {
 };
 
 async function navigate(req) {
-  try {
-    const r = await withTimeout(req, 4000);
-    if (r.ok) {
-      // отдельные страницы (например /timer/) не должны перезаписывать оболочку приложения
-      if (!isStandalonePage(req.url)) {
-        try { await (await caches.open(SHELL)).put(abs('index.html'), r.clone()); } catch { /* ignore */ }
-      }
-      return r;
-    }
-  } catch { /* офлайн или медленная сеть */ }
-  if (isStandalonePage(req.url)) {
-    const hit = await shellMatch(abs('timer/index.html'));
-    if (hit) return hit;
+  // Keep HTML and hashed JS/CSS on the same installed version until the
+  // explicit service-worker update. Caching fresh HTML alone can strand
+  // the app when the network drops before its new chunks arrive.
+  const key = isStandalonePage(req.url) ? abs('timer/index.html') : abs('index.html');
+  const cached = await shellMatch(key);
+  if (cached) return cached;
+  if (self.navigator?.onLine !== false) {
+    try { const r = await withTimeout(req, 4000); if (r.ok) return r; }
+    catch { /* no network */ }
   }
-  return (await shellMatch(abs('index.html')))
-    || (await shellMatch(abs('')))
-    || (await shellMatch(SCOPE.href))
-    || new Response('Офлайн: откройте сайт один раз с интернетом', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  return (await shellMatch(abs('')))
+    || new Response('Офлайн: откройте сайт один раз с интернетом и дождитесь готовности', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
 
 async function cachedData(key) {
-  return (await shellMatch(key))
-    || (await caches.open('bnb-data-v1').then((c) => c.match(key, { ignoreSearch: true })).catch(() => null));
+  return (await caches.open(DATA).then((c) => c.match(key, { ignoreSearch: true })).catch(() => null))
+    || (await shellMatch(key));
 }
 
 async function networkFirst(req, key) {
   if (self.navigator && self.navigator.onLine === false) {
     return (await cachedData(key)) || new Response('{"error":"offline"}', { status: 503, headers: { 'Content-Type': 'application/json' } });
   }
-  const cache = await caches.open(SHELL);
+  const cache = await caches.open(DATA);
   try {
     const r = await withTimeout(new Request(key, { cache: 'no-store' }), 5000);
     if (r.ok) {
