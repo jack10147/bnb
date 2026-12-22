@@ -1,18 +1,25 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Flame, Trophy, CalendarDays, CheckCircle2, Circle } from 'lucide-react';
 import { Card, CardTitle, SectionHeader, Stat, Bar, Empty, FillCircle } from '../components/ui.jsx';
 import MonthCalendar from '../components/MonthCalendar.jsx';
+import {KEYS,useLocal,uid} from "../personal.js";
 import { habitStreak, habitBestStreak, fmtShort, weekday, parse, habitDone, habitFrac, habitDayCell, perfectDaysStreak, monthDates, addDays } from '../lib.js';
 
 export default function Habits({ data, model, onToggleHabit }) {
   const { habits } = data;
+  const [custom,setCustom]=useLocal(KEYS.habits,[]),[edits,setEdits]=useLocal(KEYS.habitEdits,[]);
+  const [name,setName]=useState(''),[emoji,setEmoji]=useState('✓'),[target,setTarget]=useState(''),[edit,setEdit]=useState(null);
+  function saveHabit(){const h={id:edit?.id||uid(),name:name.trim(),emoji:emoji.trim()||'✓',target:target?Math.max(1,Number(target)||1):null}; if(!h.name)return;
+  if(edit&&!custom.some(x=>x.id===edit.id))setEdits(s=>[...s.filter(x=>x.id!==h.id),h]);else setCustom(s=>[...s.filter(x=>x.id!==h.id),{...h,createdAt:edit?.createdAt||model.today}]);setName('');setTarget('');setEdit(null);}
+
   const scroller = useRef(null);
   // На узком экране прокручиваем карту так, чтобы был виден сегодняшний день
   useEffect(() => { const el = scroller.current; if (!el) return; const t = el.querySelector('[data-today]'); if (t) el.scrollLeft = Math.max(0, t.offsetLeft + t.offsetWidth - el.clientWidth + 40); }, []);
   const dates = model.arcDates;
   const stats = habits.map((h) => {
-    const done = model.elapsed.filter((d) => habitDone(h, model.get(d)?.habits?.[h.id])).length;
-    return { h, done, rate: model.elapsed.length ? (done / model.elapsed.length) * 100 : 0, streak: habitStreak(data, model, h.id), best: habitBestStreak(data, model, h.id) };
+    const eligible=model.elapsed.filter(d=>!h.createdAt||d>=h.createdAt);
+    const done = eligible.filter((d) => habitDone(h, model.get(d)?.habits?.[h.id])).length;
+    return { h, done, eligible:eligible.length, rate: eligible.length ? (done / eligible.length) * 100 : 0, streak: habitStreak(data, model, h.id), best: habitBestStreak(data, model, h.id) };
   });
   const totalRate = stats.reduce((s, x) => s + x.rate, 0) / (stats.length || 1);
   const bestNow = [...stats].sort((a, b) => b.streak - a.streak)[0];
@@ -20,7 +27,7 @@ export default function Habits({ data, model, onToggleHabit }) {
 
   const DONE = 'bg-gradient-to-br from-orange-400 to-rose-500 shadow-[0_0_10px_-3px_rgba(251,146,60,.6)]';
   const cell = (d, h) => {
-    if (d > model.today) return { cls: 'bg-white/[.025] border border-dashed border-white/[.05]' };
+    if (d > model.today || h.createdAt&&d<h.createdAt) return { cls: 'bg-white/[.025] border border-dashed border-white/[.05]' };
     const v = model.get(d)?.habits?.[h.id];
     if (v === undefined) return { cls: 'bg-white/[.04]' };
     if (habitDone(h, v)) return { cls: DONE };
@@ -33,6 +40,7 @@ export default function Habits({ data, model, onToggleHabit }) {
   return (
     <div>
       <SectionHeader title="Привычки" subtitle="Трекер привычек и серии дней подряд" />
+      <Card className="mb-4 wa-stack"><h2>{edit?'Изменить привычку':'Добавить привычку'}</h2><div className="wa-grid"><label className="wa-label">Название<input value={name} onChange={e=>setName(e.target.value)} placeholder="Например, чтение"/></label><label className="wa-label">Значок<input value={emoji} onChange={e=>setEmoji(e.target.value)} maxLength={8}/></label><label className="wa-label">Повторов в день (необязательно)<input type="number" min="1" value={target} onChange={e=>setTarget(e.target.value)}/></label></div><button className="wa-button wa-primary" disabled={!name.trim()} onClick={saveHabit}>{edit?'Сохранить изменение':'Добавить привычку'}</button><div className="wa-grid">{habits.map(h=><button className="wa-button" key={h.id} onClick={()=>{setEdit(h);setName(h.name);setEmoji(h.emoji||'✓');setTarget(h.target||'')}}>{h.emoji} {h.name} · Изм.</button>)}</div></Card>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4">
         <Stat label="Общий процент" value={Math.round(totalRate)} unit="%" icon={CalendarDays} accent="text-orange-400"><Bar value={totalRate} color="from-orange-400 to-rose-500" className="h-1.5 mt-2" /></Stat>
         <Stat label="Серия сейчас" value={bestNow?.streak ?? 0} unit="дн." sub={bestNow?.streak ? `${bestNow.h.emoji} ${bestNow.h.name}` : 'пока без серии'} icon={Flame} accent="text-orange-400" />
@@ -131,11 +139,11 @@ export default function Habits({ data, model, onToggleHabit }) {
 
       {!habits.length && <Card><Empty>Привычки не заданы</Empty></Card>}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-        {stats.map(({ h, done, rate, streak, best }) => (
+        {stats.map(({ h, done, eligible, rate, streak, best }) => (
           <Card key={h.id}>
             <div className="flex items-center gap-3">
               <FillCircle value={rate} size={46} color="#fb923c"><span className="text-lg leading-none">{h.emoji}</span></FillCircle>
-              <div className="flex-1 min-w-0"><div className="text-white font-medium truncate">{h.name}</div>{h.note && <div className="text-xs text-slate-500 truncate">{h.note}</div>}<div className="text-xs text-slate-400">{done} из {model.elapsed.length} {model.elapsed.length === 1 ? 'дня' : 'дней'}{h.target ? ` · сегодня ${Number(todayHabits[h.id]) || 0}/${h.target}` : ` · сегодня ${habitDone(h, todayHabits[h.id]) ? '✓' : '—'}`}</div></div>
+              <div className="flex-1 min-w-0"><div className="text-white font-medium truncate">{h.name}</div>{h.note && <div className="text-xs text-slate-500 truncate">{h.note}</div>}<div className="text-xs text-slate-400">{done} из {eligible} {eligible === 1 ? 'дня' : 'дней'}{h.target ? ` · сегодня ${Number(todayHabits[h.id]) || 0}/${h.target}` : ` · сегодня ${habitDone(h, todayHabits[h.id]) ? '✓' : '—'}`}</div></div>
               <button type="button" onClick={() => onToggleHabit?.(h)} aria-pressed={habitDone(h, todayHabits[h.id])}
                 className="shrink-0 min-h-[44px] min-w-[44px] rounded-xl bg-white/[.04] px-2 flex items-center justify-center touch-manipulation">
                 {h.target

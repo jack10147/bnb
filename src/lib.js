@@ -105,7 +105,7 @@ export function exerciseSeries(data, ex) {
 // Автоматически вычисляемые цели
 export function goalCurrent(goal, data, model) {
   if (goal.auto === 'workHours') return model.elapsed.reduce((s, d) => s + (model.get(d)?.work?.hours || 0), 0);
-  if (goal.auto === 'workouts') return model.elapsed.filter((d) => model.get(d)?.workout).length;
+  if (goal.auto === 'workouts') return model.elapsed.reduce((n,d)=>n+(model.get(d)?.workout?.sessions?.length||(model.get(d)?.workout?1:0)),0);
   if (goal.auto === 'weight') { const w = latestWeight(data, model); return w ? w.value : goal.current; }
   if (goal.auto === 'financeUsd') {
     const month = goal.month || (goal.deadline || '').slice(0, 7);
@@ -262,16 +262,13 @@ export function readHabitTaps() {
 export function applyHabitTaps(data, taps) {
   if (!data) return data;
   const today = data.meta?.asOf || almatyToday();
-  const dayTaps = taps?.[today];
-  if (!dayTaps || typeof dayTaps !== 'object') return data;
-  const prev = data.days?.[today] || {};
-  return {
-    ...data,
-    days: {
-      ...(data.days || {}),
-      [today]: { ...prev, habits: { ...(prev.habits || {}), ...dayTaps } },
-    },
-  };
+  const days={...(data.days||{})};
+  for(const [date,dayTaps] of Object.entries(taps||{})){
+    if(date>today||!dayTaps||typeof dayTaps!=='object')continue;
+    const prev=days[date]||{};
+    days[date]={...prev,habits:{...(prev.habits||{}),...dayTaps}};
+  }
+  return {...data,days};
 }
 
 export function nextHabitValue(habit, current) {

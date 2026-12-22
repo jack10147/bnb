@@ -2,23 +2,25 @@ import React, { useState } from 'react';
 import { CheckCircle2, Circle, CalendarDays, Plus, ListTodo, Trash2 } from 'lucide-react';
 import { Card, CardTitle, SectionHeader, Ring } from '../components/ui.jsx';
 import MonthCalendar from '../components/MonthCalendar.jsx';
+import {KEYS,useLocal,uid} from '../personal.js';
 import { addDays, monthLabel, fmtShort, readMyTasks, writeMyTasks } from '../lib.js';
 
 const field = 'w-full min-h-[48px] rounded-xl bg-white/[.04] border border-white/[.08] px-3 text-base text-white outline-none focus:border-violet-400/50';
 
 function MyTasks({ today, minMonth, maxMonth }) {
-  const [tasks, setTasks] = useState(readMyTasks);
+  const [tasks, setTasks] = useLocal(KEYS.tasks,[]);
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(today);
   const [selected, setSelected] = useState(today);
   const [error, setError] = useState('');
+  const [edit,setEdit]=useState(null);
 
   const dayTasks = tasks
     .filter((t) => t.date === selected)
     .sort((a, b) => Number(a.done) - Number(b.done) || a.title.localeCompare(b.title, 'ru'));
   const dayDone = dayTasks.filter((t) => t.done).length;
 
-  const persist = (next) => setTasks(writeMyTasks(next));
+  const persist = (next) => setTasks(next);
 
   const onAdd = (e) => {
     e.preventDefault();
@@ -28,12 +30,12 @@ function MyTasks({ today, minMonth, maxMonth }) {
       return;
     }
     const row = {
-      id: globalThis.crypto?.randomUUID?.() || `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: edit?.id||uid(),
       date: date || today,
       title: text,
-      done: false,
+      done: edit?.done||false,
     };
-    persist([row, ...tasks]);
+    persist([row,...tasks.filter(t=>t.id!==row.id)]);setEdit(null);
     setTitle('');
     setError('');
     setSelected(row.date);
@@ -61,10 +63,10 @@ function MyTasks({ today, minMonth, maxMonth }) {
 
   return (
     <Card className="mb-4">
-      <CardTitle icon={ListTodo} color="text-sky-400" right={<span className="text-xs text-slate-500">Только на этом телефоне.</span>}>
+      <CardTitle icon={ListTodo} color="text-sky-400" right={<span className="text-xs text-slate-500">Сохраняется на устройстве и при синхронизации.</span>}>
         Мои задачи
       </CardTitle>
-      <p className="text-xs text-slate-500 mb-3">Свои задачи с галочками по дням. Хранятся только здесь, в общий список не попадают.</p>
+      <p className="text-xs text-slate-500 mb-3">Свои задачи с галочками по дням. Отмечайте, редактируйте и переносите по календарю.</p>
 
       <form onSubmit={onAdd} className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2 mb-4">
         <input
@@ -86,7 +88,7 @@ function MyTasks({ today, minMonth, maxMonth }) {
           type="submit"
           className="min-h-[48px] rounded-xl bg-violet-500/20 border border-violet-400/40 px-4 text-sm font-medium text-violet-100 touch-manipulation active:scale-[.99] inline-flex items-center justify-center gap-2"
         >
-          <Plus size={18} /> Добавить
+          <Plus size={18} /> {edit?'Сохранить':'Добавить'}
         </button>
       </form>
       {error && <p className="text-xs text-rose-300 -mt-2 mb-3">{error}</p>}
@@ -122,6 +124,7 @@ function MyTasks({ today, minMonth, maxMonth }) {
               <span className={`flex-1 min-w-0 text-sm ${t.done ? 'text-slate-500 line-through' : 'text-slate-100'}`}>
                 {t.title}
               </span>
+              <button type="button" className="wa-button" onClick={()=>{setEdit(t);setTitle(t.title);setDate(t.date)}}>Изм.</button>
               <button
                 type="button"
                 onClick={() => onDelete(t.id)}
@@ -157,6 +160,8 @@ function MyTasks({ today, minMonth, maxMonth }) {
 }
 
 export default function Tasks({ data, model }) {
+  const [edits,setEdits]=useLocal(KEYS.taskEdits,[]);
+  const change=(t,patch)=>{const id=String(t.id||t.title);setEdits(s=>[...s.filter(x=>x.id!==id),{...s.find(x=>x.id===id),id,...patch}]);};
   const list = data.taskList || { month: model.today.slice(0, 7), items: [] };
   const items = list.items || [];
   const done = items.filter((t) => t.done).length;
@@ -194,7 +199,7 @@ export default function Tasks({ data, model }) {
           {items.map((t) => (
             <li key={t.id || t.title} className="flex items-center gap-3 rounded-xl bg-white/[.03] px-3 py-3 text-sm">
               {t.done ? <CheckCircle2 size={20} className="text-violet-400 shrink-0" /> : <Circle size={20} className="text-slate-600 shrink-0" />}
-              <span className={t.done ? 'text-slate-500 line-through' : 'text-slate-100'}>{t.title}</span>
+              <span className={t.done ? 'text-slate-500 line-through' : 'text-slate-100'}>{t.title}</span><button className="wa-button ml-auto" onClick={()=>change(t,{done:!t.done})}>{t.done?'Вернуть':'Готово'}</button><button className="wa-button" onClick={()=>{const title=prompt('Название задачи',t.title);if(title?.trim())change(t,{title:title.trim()})}}>Изм.</button>
             </li>
           ))}
         </ul>
