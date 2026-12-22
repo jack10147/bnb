@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ComposedChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Cell, PieChart, Pie } from 'recharts';
 import { Flame, Beef, Droplet, Wheat, Utensils, ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
 import { Card, CardTitle, SectionHeader, Ring, Bar, ChartTooltip, Empty } from '../components/ui.jsx';
+import MealLibrary from '../components/MealLibrary.jsx';
 import MonthCalendar from '../components/MonthCalendar.jsx';
 import { fmtNum, fmtShort, fmtLong, dayNutrition, arcWeek, pct, addDays, monthDates } from '../lib.js';
 
@@ -15,7 +16,7 @@ const MACROS = [
 export default function Nutrition({ data, model }) {
   const { targets } = data;
   const dates = model.allDates.filter((d) => d <= model.today && dayNutrition(model.get(d)));
-  const [sel, setSel] = useState(dates[dates.length - 1] || model.today);
+  const [sel, setSel] = useState(model.today);
   const kT = targets.calories ?? null;
   const idx = dates.indexOf(sel);
   const n = dayNutrition(model.get(sel)) || { kcal: 0, protein: 0, fat: 0, carbs: 0 };
@@ -31,9 +32,9 @@ export default function Nutrition({ data, model }) {
     <div>
       <SectionHeader title="Питание" subtitle="Калории, БЖУ и приёмы пищи"
         right={<div className="flex items-center gap-1 rounded-xl bg-white/[.05] border border-white/[.07] p-1">
-          <button disabled={idx <= 0} onClick={() => setSel(dates[idx - 1])} className="p-1.5 rounded-lg hover:bg-white/5 disabled:opacity-30"><ChevronLeft size={16} /></button>
+          <button onClick={() => setSel(addDays(sel,-1))} className="p-1.5 rounded-lg hover:bg-white/5 disabled:opacity-30"><ChevronLeft size={16} /></button>
           <span className="text-sm text-slate-200 px-2 min-w-[7rem] text-center">{sel === model.today ? 'Сегодня' : fmtShort(sel)}</span>
-          <button disabled={idx >= dates.length - 1} onClick={() => setSel(dates[idx + 1])} className="p-1.5 rounded-lg hover:bg-white/5 disabled:opacity-30"><ChevronRight size={16} /></button>
+          <button onClick={() => setSel(addDays(sel,1))} className="p-1.5 rounded-lg hover:bg-white/5 disabled:opacity-30"><ChevronRight size={16} /></button>
         </div>} />
 
       <div className="grid lg:grid-cols-3 gap-3 md:gap-4 mb-4">
@@ -67,7 +68,7 @@ export default function Nutrition({ data, model }) {
                 </div>
               ))}
             </div>
-            {hasPie && <div className="h-36 hidden sm:block">
+            {hasPie && <div className="h-36">
               <ResponsiveContainer><PieChart><Pie data={pie} dataKey="value" innerRadius={38} outerRadius={60} paddingAngle={3} stroke="none" /><Tooltip content={<ChartTooltip unit=" ккал" />} /></PieChart></ResponsiveContainer>
               <div className="text-[10px] text-center text-slate-500 -mt-1">доля ккал из БЖУ</div>
             </div>}
@@ -75,6 +76,7 @@ export default function Nutrition({ data, model }) {
         </Card>
       </div>
 
+      <div className="mb-4"><MealLibrary data={data} model={model} sel={sel} setSel={setSel}/></div>
       <Card className="mb-4">
         <CardTitle icon={CalendarDays} color="text-orange-400">Календарь калорий</CardTitle>
         {!dates.length && <div className="text-sm text-slate-400 mb-3">Приёмы пищи пока не записаны — дни без записи нейтральные, цифры не подставлены.</div>}

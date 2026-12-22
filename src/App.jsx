@@ -9,7 +9,8 @@ import Sport from './tabs/Sport.jsx';
 import Nutrition from './tabs/Nutrition.jsx';
 import Finance from './tabs/Finance.jsx';
 import Photos from './tabs/Photos.jsx';
-import Intro from './components/Intro.jsx';
+import { KEYS, useLocal, applyMeals } from './personal.js';
+import SyncPanel from './components/SyncPanel.jsx';
 import useOnline from './offline/useOnline.js';
 import { WifiOff } from 'lucide-react';
 import { useAppUpdate, RefreshButton, UpdateBanner, UpdateToast } from './offline/UpdateBar.jsx';
@@ -36,18 +37,11 @@ export default function App() {
   const [error, setError] = useState(null);
   const [tab, setTab] = useState(tabFromHash());
   const [habitTaps, setHabitTaps] = useState(readHabitTaps);
-  const [showIntro, setShowIntro] = useState(false);
+  const [personalMeals] = useLocal(KEYS.meals, []);
+  const [syncOpen,setSyncOpen]=useState(false);
+  useEffect(()=>{const fn=()=>setHabitTaps(readHabitTaps());window.addEventListener('arc-sync',fn);return()=>window.removeEventListener('arc-sync',fn);},[]);
   const online = useOnline();
   const update = useAppUpdate((j) => { setData(j); setError(null); });
-
-  useEffect(() => {
-    try {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (sessionStorage.getItem('winter-arc-intro-2')) return;
-      sessionStorage.setItem('winter-arc-intro-2', '1');
-      setShowIntro(true);
-    } catch { /* приватный режим — без заставки */ }
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,7 +89,7 @@ export default function App() {
   );
   if (!data) return <div className="min-h-screen flex items-center justify-center text-slate-400"><Snowflake className="animate-spin mr-2" size={18} /> Загрузка…</div>;
 
-  const view = applyHabitTaps(data, habitTaps);
+  const view = applyMeals(applyHabitTaps(data, habitTaps), personalMeals);
   const model = buildModel(view);
   const { meta } = view;
   const onToggleHabit = (habit) => {
@@ -108,8 +102,8 @@ export default function App() {
   const dayLabel = model.dayNum < 1 ? `Старт через ${1 - model.dayNum} дн.` : model.dayNum > meta.durationDays ? `Арка завершена` : `День ${model.dayNum} из ${meta.durationDays}`;
 
   return (
-    <div className="min-h-screen pb-24 md:pb-10">
-      {showIntro && <Intro dayLabel={dayLabel} onClose={() => setShowIntro(false)} />}
+    <div className="min-h-screen pb-32 md:pb-10">
+      {syncOpen && <SyncPanel onClose={()=>setSyncOpen(false)} />}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070b14]/75 border-b border-white/[.06] pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-4 h-14 md:h-16 flex items-center gap-3">
           <a href="#/overview" className="flex items-center gap-2 shrink-0">
@@ -138,6 +132,7 @@ export default function App() {
               <div className="text-slate-300">{fmtLong(model.today)}</div>
               <div>Алматы</div>
             </div>
+            <button className="wa-button wa-small" onClick={()=>setSyncOpen(true)} aria-label="Синхронизация и резервные копии">⇄</button>
             <RefreshButton busy={update.busy} onRefresh={update.onRefresh} />
           </div>
         </div>
@@ -155,7 +150,7 @@ export default function App() {
 
       {/* Нижняя навигация для телефона */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0a101d]/90 backdrop-blur-xl border-t border-white/[.08] pb-[env(safe-area-inset-bottom)]">
-        <div className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        <div className="grid" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
           {tabs.map((t) => (
             <a key={t.id} href={`#/${t.id}`} className={`flex flex-col items-center gap-0.5 py-2 px-0.5 text-[9px] leading-none min-w-0 ${tab === t.id ? 'text-sky-300' : 'text-slate-500'}`}>
               <t.icon size={18} />
