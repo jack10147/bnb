@@ -31,8 +31,8 @@ export default function Sport({ data, model }) {
     <div>
       <SectionHeader title="Спорт" subtitle={view === 'warmup' ? 'Разминка перед тренировкой' : view === 'plan' ? 'Программы и недельный план' : 'Тренировки, рекорды и вес'}
         right={<Segmented options={[{ value: 'plan', label: 'План' }, { value: 'stats', label: 'Статистика' }, { value: 'warmup', label: 'Разминка' }]} value={view} onChange={setView} />} />
-      <Timers />
-      {view === 'plan' ? <TrainingPlan data={data} model={model} /> : view === 'warmup' ? <Warmup items={warmup} /> : <>
+      {view !== 'plan' && <Timers />}
+      {view === 'plan' ? <><TrainingPlan data={data} model={model} /><details className="card mt-4"><summary className="cursor-pointer font-semibold">Таймеры тренировки</summary><div className="mt-4"><Timers /></div></details></> : view === 'warmup' ? <Warmup items={warmup} /> : <>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4">
         <Stat label="Тренировок" value={workouts.length} sub={`за ${dates.length} дн.`} icon={Dumbbell} accent="text-sky-400" />
         <Stat label="Время в зале" value={fmtNum(totalMin / 60, 1)} unit="ч" sub={`≈ ${Math.round(totalMin / (workouts.length || 1))} мин за тренировку`} icon={Timer} accent="text-sky-400" />
