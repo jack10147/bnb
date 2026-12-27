@@ -42,9 +42,28 @@ export function applyPersonal(data,{habits=[],habitEdits=[],tasks=[],taskEdits=[
    days[row.date]={...d,workout:{type:all.map(x=>x.type).join(' · '),durationMin:all.reduce((n,x)=>n+(Number(x.durationMin)||0),0),exercises:[...byId.values()],sessions:all}};
  }
  const ex=new Map((data.exercises||[]).map(e=>[e.id,e])); for(const e of exercises)if(!ex.has(e.id))ex.set(e.id,e);
- // Staged goals reuse namespaced personal edit records so older sync clients can
- // keep them alongside ordinary task edits without changing the sync schema.
- const goalProgressOf=g=>g.kind==='roadmap'&&g.stages?.length?{...g,current:g.stages.reduce((sum,stage)=>sum+Math.max(0,Math.min(100,Number(tEdits.get(`roadmap:${g.id}:${stage.id}`)?.progress)||0)),0)/g.stages.length}:g;
- const goals=data.goals?{...data.goals,month:(data.goals.month||[]).map(goalProgressOf),sixMonth:(data.goals.sixMonth||[]).map(goalProgressOf)}:data.goals;
+ const goals=applyGoalEdits(data.goals,taskEdits);
  return {...data,goals,days,habits:allHabits,exercises:[...ex.values()],taskList:{...data.taskList,items:current}};
+}
+
+// A goal definition is a namespaced private edit record, independent of stage progress.
+// Keep old snapshots/clients compatible; deleted definitions remain restorable.
+export function applyGoalEdits(goals, edits=[]){
+ if(!goals)return goals;
+ const periods=['month','sixMonth'],entries=new Map(),stageEdits=new Map(edits.map(r=>[r.id,r]));
+ for(const period of periods)for(const goal of goals[period]||[])entries.set(goal.id,{goal,period});
+ for(const rec of edits){
+  if(typeof rec?.id!=='string'||!rec.id.startsWith('goaldef:'))continue;
+  const id=rec.id.slice(8),g=rec.goal;
+  if(rec.deleted===true){entries.delete(id);continue;}
+  if(!g||g.id!==id||typeof g.title!=='string'||!g.title.trim()||!periods.includes(rec.period))continue;
+  if(g.kind==='roadmap'&&(!Array.isArray(g.stages)||!g.stages.length||g.stages.some(s=>!s||typeof s.id!=='string'||typeof s.title!=='string')))continue;
+  entries.set(id,{goal:g,period:rec.period});
+ }
+ const out={...goals,month:[],sixMonth:[]};
+ for(const {goal:g,period} of entries.values()){
+  const current=g.kind==='roadmap'&&g.stages?.length?g.stages.reduce((sum,stage)=>sum+Math.max(0,Math.min(100,Number(stageEdits.get(`roadmap:${g.id}:${stage.id}`)?.progress)||0)),0)/g.stages.length:g.current;
+  out[period].push({...g,current});
+ }
+ return out;
 }
