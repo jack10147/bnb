@@ -42,5 +42,9 @@ export function applyPersonal(data,{habits=[],habitEdits=[],tasks=[],taskEdits=[
    days[row.date]={...d,workout:{type:all.map(x=>x.type).join(' · '),durationMin:all.reduce((n,x)=>n+(Number(x.durationMin)||0),0),exercises:[...byId.values()],sessions:all}};
  }
  const ex=new Map((data.exercises||[]).map(e=>[e.id,e])); for(const e of exercises)if(!ex.has(e.id))ex.set(e.id,e);
- return {...data,days,habits:allHabits,exercises:[...ex.values()],taskList:{...data.taskList,items:current}};
+ // Staged goals reuse namespaced personal edit records so older sync clients can
+ // keep them alongside ordinary task edits without changing the sync schema.
+ const goalProgressOf=g=>g.kind==='roadmap'&&g.stages?.length?{...g,current:g.stages.reduce((sum,stage)=>sum+Math.max(0,Math.min(100,Number(tEdits.get(`roadmap:${g.id}:${stage.id}`)?.progress)||0)),0)/g.stages.length}:g;
+ const goals=data.goals?{...data.goals,month:(data.goals.month||[]).map(goalProgressOf),sixMonth:(data.goals.sixMonth||[]).map(goalProgressOf)}:data.goals;
+ return {...data,goals,days,habits:allHabits,exercises:[...ex.values()],taskList:{...data.taskList,items:current}};
 }
