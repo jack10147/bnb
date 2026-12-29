@@ -100,7 +100,7 @@ export default function Overview({ data, model, onToggleHabit }) {
         </div>
       </Card>
 
-      <a href="#/sport" aria-label="Открыть фитнес RPG" className="block rpg-overview-entry">
+      <a href="#/sport?view=rpg" aria-label="Открыть фитнес RPG" className="block rpg-overview-entry">
         <div className="rpg-overview-level rank-overview-icon"><RankEmblem level={fit.level} decorative/><small>УРОВЕНЬ / 100</small></div>
         <div className="min-w-0"><small>WINTER ARC / CALISTHENICS</small><h2>{fit.phase.name} · ступень {fit.phase.tier}/10</h2><p>{profileFrom(rpg)?`${fit.complete} из 99 рубежей · ${fitXp.xp} XP регулярности`:'Настройте личные цели и начните путь калистеники'}</p><div className="rpg-bar mt-2"><span style={{width:fit.complete/99*100+'%'}}/></div></div><span className="rpg-overview-arrow">→</span>
       </a>
@@ -278,7 +278,7 @@ export default function Overview({ data, model, onToggleHabit }) {
 
         {prs.length ? (
           <Card>
-            <CardTitle icon={Trophy} color="text-amber-400" right={<a href="#/sport" className="text-xs text-sky-400 hover:underline">Спорт →</a>}>Личные рекорды</CardTitle>
+            <CardTitle icon={Trophy} color="text-amber-400" right={<a href="#/sport?view=stats" className="text-xs text-sky-400 hover:underline">Статистика →</a>}>Личные рекорды</CardTitle>
             <div className="grid grid-cols-2 gap-2">
               {prs.map(({ ex, best, first }) => (
                 <div key={ex.id} className="rounded-xl bg-gradient-to-br from-amber-400/10 to-transparent border border-amber-400/10 p-3">

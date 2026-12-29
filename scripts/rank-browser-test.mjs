@@ -8,7 +8,7 @@ for(const [width,height] of [[390,844],[1440,900]]){
  const ctx=await browser.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500,deviceScaleFactor:1});
  await ctx.addInitScript(p=>{if(!localStorage.getItem('winter-arc-rpg-v1'))localStorage.setItem('winter-arc-rpg-v1',JSON.stringify([p]))},profile);
  const page=await ctx.newPage(),errors=[];page.on('pageerror',err=>errors.push(err.message));page.setDefaultTimeout(10000);
- await page.goto(base+'#/sport');await page.locator('.rpg-rank-badge').getByText('4',{exact:true}).waitFor();
+ await page.goto(base+'#/sport?view=rpg');await page.locator('.rpg-rank-badge').getByText('4',{exact:true}).waitFor();
  assert.equal(await page.locator('.rank-next').getAttribute('aria-label'),'Следующая эмблема — уровень 5; открыть коллекцию');
  await page.screenshot({path:`/tmp/rank-hero-${width}.png`});
  await page.getByRole('button',{name:'Эмблемы',exact:true}).click();
@@ -37,7 +37,7 @@ const ctx=await browser.newContext({viewport:{width:390,height:844}});
 const all=TRACKS.flatMap(t=>t.tiers).reduce((a,[id,v])=>({...a,[id]:Math.max(a[id]||0,v)}),{});
 const results=Object.entries(all).map(([exId,value],i)=>({id:'test-'+i,kind:'result',exId,value,date:'2025-01-02'}));
 await ctx.addInitScript(rows=>localStorage.setItem('winter-arc-rpg-v1',JSON.stringify(rows)),[profile,...results]);
-const page=await ctx.newPage();await page.goto(base+'#/sport');
+const page=await ctx.newPage();await page.goto(base+'#/sport?view=rpg');
 await page.locator('.rpg-rank-badge').getByText('100',{exact:true}).waitFor();await page.getByRole('button',{name:'Эмблемы',exact:true}).click();
 assert.equal(await page.locator('[data-rank-status="locked"]').count(),0);assert.equal(await page.locator('[data-rank-status="unlocked"]').count(),99);
 await browser.close();console.log('Level 100: all 100 emblems unlocked, no invalid next level');

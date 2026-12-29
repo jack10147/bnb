@@ -29,10 +29,10 @@ await page.getByRole('button',{name:'Неделя',exact:true}).click();
 await page.getByText('Осанка и мобильность',{exact:true}).waitFor();
 await page.locator('.rpg-week-day').first().click();
 await page.getByRole('button',{name:'Сохранить программу и открыть журнал',exact:true}).click();
-await page.getByText('Записать тренировку',{exact:true}).last().waitFor();
+await page.getByRole('heading',{name:'История тренировок'}).waitFor();
 assert.ok((await page.locator('input').count())>4);
 log('adaptive week assigns existing journal program');
-await page.getByRole('button',{name:'RPG · Калистеника',exact:true}).click();
+await page.getByRole('button',{name:'Прогресс',exact:true}).click();
 await page.getByRole('button',{name:'Видео',exact:true}).click();
 await page.locator('.rpg-panel input:not([type=checkbox])').first().fill('Synthetic workout source');
 await page.getByLabel('Ссылка HTTPS').fill('https://www.youtube.com/watch?v=IODxDxX7oi4');
@@ -77,10 +77,10 @@ await page.getByRole('button',{name:'Сохранить запись',exact:true
 assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('winter-arc-meals-v2')).filter(m=>m.id==='synthetic-1').length),1);
 assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('winter-arc-meals-v2')).find(m=>m.id==='synthetic-1').name),'Synthetic meal edited');
 log('nutrition targets, meal import/estimate/edit verified');
-await page.evaluate(()=>location.hash='#/sport');await page.getByRole('button',{name:'RPG · Калистеника',exact:true}).waitFor();
-await page.getByRole('button',{name:'Разминка',exact:true}).click();
+await page.evaluate(()=>location.hash='#/sport');await page.getByRole('button',{name:'Прогресс',exact:true}).waitFor();
+await page.getByRole('button',{name:/Разминка Подготовка/}).click();
 await page.getByText('15 упр.',{exact:false}).waitFor();assert.equal(await page.locator('img[src*="sport/warmup/"]').count(),15);
-await page.getByRole('button',{name:'RPG · Калистеника',exact:true}).click();
+await page.getByRole('button',{name:'Прогресс',exact:true}).click();
 await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{timeout:20000});
 await page.screenshot({path:'/tmp/winter-rpg-mobile-synthetic.png'});
 await ctx.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});await page.locator('.rpg-rank-badge').getByText('6',{exact:true}).waitFor();
@@ -94,7 +94,7 @@ for(const tab of ['overview','goals','tasks','habits','nutrition','finance','pho
  assert.ok(!overflow,'horizontal overflow on '+tab);
 }
 const desktop=await browser.newContext({viewport:{width:1440,height:900}});
-const desk=await desktop.newPage();desk.on('pageerror',e=>errs.push(e.message));await desk.goto(BASE+'#/sport');await desk.locator('.rpg-rank-badge').waitFor();
+const desk=await desktop.newPage();desk.on('pageerror',e=>errs.push(e.message));await desk.goto(BASE+'#/sport?view=rpg');await desk.locator('.rpg-rank-badge').waitFor();
 assert.ok(!(await desk.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)));
 await desk.screenshot({path:'/tmp/winter-rpg-desktop-synthetic.png'});
 assert.deepEqual(errs,[]);await browser.close();log('Mobile and desktop render; all legacy tabs fit; no JS errors');

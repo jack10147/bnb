@@ -11,6 +11,9 @@ import RoutinePlanner from '../components/RoutinePlanner.jsx';
 import Rpg from '../components/Rpg.jsx';
 import TrainingPlan from '../components/TrainingPlan.jsx';
 import Timers from '../components/Timers.jsx';
+import {SportTop,ProgramHub,WorkoutQuick,ProgressMenu,SportBack} from '../components/SportHub.jsx';
+import {sportRoute,sportHash} from '../sportNav.js';
+import {ExerciseAnalytics} from '../components/SeasonDashboard.jsx';
 import { fmtNum, fmtShort, fmtLong, exerciseSeries, latestWeight, weightGoal, addDays, monthDates } from '../lib.js';
 
 const COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#f472b6'];
@@ -18,11 +21,14 @@ const COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#f472b6'];
 export default function Sport({ data, model }) {
   const { targets } = data; const exercises=data.exercises.filter(e=>exerciseSeries(data,e).length);
   const [exId, setExId] = useState(exercises[0]?.id);
-  const [view, setView] = useState('rpg');
-  const [plannedDate,setPlannedDate]=useState(null);
-  const [plannedRoutine,setPlannedRoutine]=useState(null);
-  const navigate=(name,date=null,id=null)=>{setPlannedDate(date);setPlannedRoutine(id);setView(name)};
-  useEffect(()=>{const f=()=>{if(location.hash.startsWith('#/sport?setup='))setView('rpg')};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);
+  const [route,setRoute]=useState(()=>sportRoute(location.hash));
+  const {view,date:plannedDate,id:plannedRoutine}=route;
+  const navigate=(name,date=null,id=null,group=null)=>{
+    const hash=sportHash(name,date,id,group);setRoute(sportRoute(hash));
+    if(location.hash!==hash)location.hash=hash;
+    window.scrollTo({top:0});
+  };
+  useEffect(()=>{const f=()=>{if(location.hash.startsWith('#/sport'))setRoute(sportRoute(location.hash))};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);
   const warmup = data.sport?.warmup || [];
   const dates = model.allDates.filter((d) => d <= model.today);
   const workouts = dates.flatMap(date=>{const w=model.get(date)?.workout;return w?(w.sessions||[w]).map((x,i)=>({date,id:x.id||date+':'+i,...x})):[]});
@@ -40,9 +46,12 @@ export default function Sport({ data, model }) {
     <div className="sport-shell">
       <SectionHeader title="Спорт" subtitle={view==='rpg'?'Калистеника · путь к уровню 100':view === 'warmup' ? 'Разминка перед тренировкой' : view === 'plan' ? 'Программы и недельный план' : 'Тренировки, рекорды и вес'}
         right={null} />
-      <nav className="sport-nav">{[['rpg','RPG · Калистеника'],['plan','Мои программы'],['library','Упражнения'],['log','Записать тренировку'],['cardio','Кардио'],['morning','Утро'],['planner','Режим дня'],['stats','Статистика'],['warmup','Разминка']].map(([id,label])=><button key={id} className={view===id?'sport-selected':''} onClick={()=>navigate(id)}>{label}</button>)}</nav>
-      {view === 'stats'||view==='warmup' ? <Timers /> : null}
-      {view==='rpg' ? <Rpg data={data} model={model} onNavigate={navigate}/> : view === 'library' ? <ExerciseLibrary data={data}/> : view==='log' ? <WorkoutLog data={data} model={model} plannedDate={plannedDate}/> : view==='cardio' ? <Cardio data={data} model={model} initialRoutine={plannedRoutine} plannedDate={plannedDate}/> : view==='morning'? <RoutinePrograms category="morning" model={model} initialRoutine={plannedRoutine} plannedDate={plannedDate}/> : view==='planner'?<RoutinePlanner model={model} onRun={(r,date)=>navigate(r.category,date,r.id)}/>: view === 'plan' ? <><TrainingPlan data={data} model={model} /><details className="card mt-4"><summary className="cursor-pointer font-semibold">Таймеры тренировки</summary><div className="mt-4"><Timers /></div></details></> : view === 'warmup' ? <Warmup items={warmup} /> : <>
+      <SportTop route={route} navigate={navigate}/>
+      <SportBack route={route} navigate={navigate}/>
+      {route.group==='progress'&&<ProgressMenu view={view} navigate={navigate}/>}
+      {view==='programs'? <ProgramHub navigate={navigate}/> : view==='rpg' ? <Rpg data={data} model={model} onNavigate={navigate}/> : view==='library' ? <ExerciseLibrary data={data}/> : view==='log' ? <WorkoutLog key={plannedDate||'today'} data={data} model={model} plannedDate={plannedDate} afterActive={<WorkoutQuick model={model} navigate={navigate}/>}/> : view==='cardio' ? <Cardio key={plannedDate+':' +plannedRoutine} data={data} model={model} initialRoutine={plannedRoutine} plannedDate={plannedDate}/> : view==='morning'? <RoutinePrograms key={plannedDate+':'+plannedRoutine} category="morning" model={model} initialRoutine={plannedRoutine} plannedDate={plannedDate}/> : view==='planner'?<RoutinePlanner model={model} onRun={(r,date)=>navigate(r.category,date,r.id,route.group)}/>: view==='plan'? <><TrainingPlan data={data} model={model}/><details className="card mt-4"><summary className="cursor-pointer font-semibold">Таймеры тренировки</summary><div className="mt-4"><Timers/></div></details></> : view==='warmup'? <><Warmup items={warmup}/><details className="card mt-4"><summary>Таймеры разминки</summary><Timers/></details></> : <>
+      <div className="mb-4"><ExerciseAnalytics data={data} model={model}/></div>
+      <details className="card mb-4"><summary>Секундомер и таймер</summary><Timers/></details>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4">
         <Stat label="Тренировок" value={workouts.length} sub={`за ${dates.length} дн.`} icon={Dumbbell} accent="text-sky-400" />
         <Stat label="Время в зале" value={fmtNum(totalMin / 60, 1)} unit="ч" sub={`≈ ${Math.round(totalMin / (workouts.length || 1))} мин за тренировку`} icon={Timer} accent="text-sky-400" />
