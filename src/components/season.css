@@ -1,0 +1,70 @@
+/* Independent Winter Arc identity: burnt orange, graphite, cream. */
+:root{--season-bg:#10100f;--season-panel:#1b1a17;--season-border:#65594a;--season-text:#f5edda;--season-muted:#b9ae9d;--season-accent:#ff6900}
+html body,body:has(.sport-shell){background:var(--season-bg);background-image:radial-gradient(ellipse at top right,#33211555 0,transparent 48%);color:var(--season-text)}
+body header,body:has(.sport-shell) header,body nav.md\:hidden,body:has(.sport-shell) nav.md\:hidden{background:#141310f5!important;border-color:#484237}
+body .card,body .sport-shell .card{background:#1b1a17;border-color:#51483b;border-radius:12px;color:#f5edda}
+body .wa-stack h2,body .wa-heading h2{color:#f5edda}
+body .wa-stack p,body .wa-stack small,body .wa-label{color:#b9ae9d}
+body .wa-button,body .sport-shell .wa-button,body .sport-shell .sport-nav button{border-color:#65594a;background:#26221c;color:#f5edda}
+body .wa-primary,body .sport-shell .wa-primary,body .sport-shell .sport-nav .sport-selected,body .sport-shell .wa-day.wa-active{background:#ff6900;color:#17110c;border-color:#ff6900;box-shadow:none}
+body .sport-shell .sport-hero{background:radial-gradient(ellipse at top right,#382415,#1b1a17 58%)}
+body .wa-stack input:not([type=checkbox]),body .wa-stack select,body .wa-stack textarea,body .sport-shell .wa-stack input:not([type=checkbox]),body .sport-shell .wa-stack select,body .sport-shell .wa-stack textarea{background:#141310;border-color:#65594a;color:#f5edda}
+body .sport-shell .wa-tile,body .sport-shell .wa-day{background:#211e19;border-color:#51483b}
+body .sport-shell .wa-link,body .sport-shell .wa-row strong{color:#ff9b53}
+body .sport-shell .sport-tile::before{background:#ff6900}
+body .rpg-overview-entry{background:#211b15;border-color:#886448}
+body .rpg-overview-level{background:#241b13;border-color:#98613a;color:#ff8e3b}
+body .rpg-overview-entry>div:nth-child(2)>small,body .rpg-overview-arrow{color:#ff9b53}
+.season-shell,.active-workout{color:var(--season-text)}
+.season-shell{display:grid;gap:12px}
+.season-panel{border:1px solid var(--season-border);border-radius:12px;background:var(--season-panel);padding:clamp(12px,2vw,22px);color:var(--season-text);display:grid;gap:12px;min-width:0}
+.season-panel summary{cursor:pointer;font-weight:700}
+.season-panel h1,.season-panel h2,.season-panel h3{font-weight:850;letter-spacing:-.04em;line-height:1.12;color:var(--season-text)}
+.season-panel h1{font-size:clamp(35px,5vw,62px);font-weight:900}.season-panel h1 span{font-size:.43em;color:var(--season-muted);letter-spacing:0}
+.season-panel h2{font-size:clamp(24px,3vw,34px)}
+.season-panel h3{font-size:clamp(21px,3vw,31px)}
+.season-panel p,.season-panel small{font-size:12px;color:var(--season-muted);line-height:1.45}.season-panel small{font-weight:650;letter-spacing:.035em}
+.season-panel button,.season-tabs button,.season-panel a{border:1px solid var(--season-border);background:#25211c;color:var(--season-text);padding:8px 11px;min-height:44px;font-size:13px;font-weight:700;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-align:center;touch-action:manipulation}
+.season-panel button:disabled{opacity:.42;cursor:not-allowed}.season-panel button:hover,.season-tabs button:hover,.season-panel a:hover{border-color:#ff9d55}
+.season-panel button.season-primary{background:var(--season-accent);color:#17100a;border-color:#ffad66;font-weight:850;font-size:16px}
+.season-panel button[aria-pressed=true],.season-tabs button[aria-pressed=true]{background:var(--season-text);color:#17130e;border-color:var(--season-text)}
+.season-panel select,.season-panel input{width:100%;max-width:100%;min-width:0;background:#12110f!important;border:1px solid #65594a!important;border-radius:5px;color:var(--season-text);min-height:44px;padding:9px;box-sizing:border-box;font-size:16px;color-scheme:dark}
+.season-panel label{display:grid;gap:4px;font-size:12px;color:var(--season-muted);min-width:0}
+.season-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}.season-head>div{min-width:0}
+.season-actions,.season-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.season-actions label{flex:1;min-width:95px}.season-tabs button{flex:1 0 auto}.season-tabs{margin:2px 0}
+.season-hero{background:linear-gradient(135deg,#342116,#191713 57%);border-color:#b28455}
+.season-hero .season-head small{color:#ff9d55;font-weight:800;letter-spacing:.09em}
+.season-segments{display:flex;gap:3px;background:#12110f;padding:5px;border:1px solid #6d5239}.season-segments i{flex:1;height:9px;background:#413a30}.season-segments i.filled{background:#ff6900}
+.season-kpis,.season-form,.season-charts,.season-quests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.season-kpis>div,.season-chart{border:1px solid #51483b;background:#211f1a;padding:12px;min-width:0;border-radius:6px;display:grid;gap:3px}
+.season-kpis strong,.season-chart strong{font-size:clamp(25px,4vw,41px);font-weight:900;line-height:1.05;letter-spacing:-.045em;overflow-wrap:anywhere}
+.season-kpis span{font-size:11px;color:var(--season-muted)}.season-score{font-size:32px;font-weight:850;color:#ff9d55;text-align:right}.season-score small{display:block}
+.season-form button{grid-column:1/-1}.season-quest{min-width:0;position:relative;isolation:isolate;border:1px solid #94836a;border-radius:5px;background:linear-gradient(105deg,#201c17 25%,#4b2b15);padding:13px;display:grid;gap:12px;overflow:hidden;align-content:space-between;min-height:155px}
+.season-quest[data-art=hydration]{background:linear-gradient(100deg,#1b1a17,#203942)}.season-quest[data-art=recovery]{background:linear-gradient(100deg,#1b1a17,#3a3040)}.season-quest[data-art=nutrition]{background:linear-gradient(100deg,#1b1a17,#44402b)}
+.season-quest.done{border-color:#84946e}.season-quest.done .season-quest-copy>small{color:#a1cd84}.season-quest.skipped{opacity:.65}
+.season-quest-icon{position:absolute;z-index:-1;right:12px;top:18px;color:#f5edda;opacity:.16;transform:rotate(-10deg)}
+.season-quest-copy{min-height:84px;display:grid;gap:5px;max-width:90%;min-width:0;align-content:start;text-shadow:0 2px 10px #000}
+.season-quest-copy>small{color:#ffac76;font-size:10px;letter-spacing:.14em;text-transform:uppercase}.season-quest-controls{display:grid;gap:6px;min-width:0}.season-quest-controls>.season-actions button{flex:1}.season-quest[data-art=discipline]{min-height:132px}
+.season-art{display:grid;min-height:150px;align-content:end;padding:17px;border:1px solid #a87d56;background:radial-gradient(ellipse at top right,#a04b2a88,transparent 60%),repeating-linear-gradient(130deg,#211b16,#211b16 20px,#29221b 20px,#29221b 21px)}
+.season-art small{color:#ff9d55;letter-spacing:.13em}.season-art h2{font-size:clamp(28px,4vw,42px)}
+.season-timer{font-variant-numeric:tabular-nums;font-size:clamp(40px,10vw,66px);font-weight:850;color:#ff9b53;letter-spacing:-.06em;text-align:center;border:1px solid #65594a;padding:12px;background:#141310}
+.season-exercise{display:grid;gap:5px;padding:12px;border:1px solid #584b3a;background:#171511}
+.season-exercise>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.season-exercise button{min-height:34px}.season-rating{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;border-top:1px solid #65594a;padding:12px 0}
+.season-rating b{font-size:32px;font-weight:900;line-height:1}.season-rating small{grid-column:1/-1}.season-plot{height:145px;min-width:0}
+.season-plot .recharts-default-tooltip{background:#1b1a17!important;border-color:#65594a!important;color:#f5edda!important}
+@media(min-width:900px){.season-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.season-form{grid-template-columns:repeat(3,minmax(0,1fr))}.season-charts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:550px){.season-quests,.season-charts{grid-template-columns:1fr}.season-panel{padding:12px}.season-hero .season-head{gap:7px}.season-hero h1{font-size:48px}.season-panel .season-tabs button{padding:7px 5px;font-size:11px}.season-quest{min-height:140px}.season-panel h2{font-size:24px}}
+/* Apply after legacy global rules so the main chrome remains coherent. */
+html,body,#root{background-color:#10100f}
+body{background-image:radial-gradient(ellipse at top right,#33211555 0,transparent 48%)}
+body .text-sky-400,body .text-sky-300{color:#ff9954}
+body .rpg-hero,body .sport-shell .rpg-panel{border-color:#6b5140;background:#1b1915}
+body .rpg-hero small,body .sport-shell .rpg-panel small{color:#c0b5a5}
+body .rpg-nav button[aria-pressed=true],body .rpg-nav .active{background:#ff6900;color:#17110c}
+body .goal-hero,body .goal-project,body .goal-roadmap,body .goal-legacy,body .goal-stage,body .goal-editor,body .goal-editor-head,body .goal-editor-actions,body .goal-archive,body .goal-archive-row{background:#1b1a17;border-color:#65594a;color:#f5edda}
+body .goal-add-button{background:#ff6900;border-color:#ff6900;color:#17110c}
+body .goal-soft-button,body .goal-icon-button{background:#26221c;border-color:#65594a;color:#f5edda}
+body .wa-tile,body .wa-day,body .sport-ex{background:#211e19;border-color:#51483b}
+body .wa-day.wa-active{background:#ff6900;color:#17110c;border-color:#ff6900}
+body .rpg-overview-entry h2{color:#f5edda}

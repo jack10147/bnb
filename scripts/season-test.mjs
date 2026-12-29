@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {dailyMetrics,exerciseTotals,activeStreak,seasonConfig} from '../src/season.js';
+const date='2026-01-14',data={habits:[],days:{[date]:{workout:{exercises:[{id:'pushup',sets:[{reps:3},{reps:4}]}]},nutrition:{meals:[{kcal:500,protein:30}]},tasks:[{done:true}]}}};
+const model={today:date,allDates:[date],get:d=>data.days[d]},rpg=[{id:'season-day:'+date,kind:'season-day',date,waterMl:3000,sleepHours:9,skipped:[]},{id:'profile',date,pullups:2,pushups:10}];
+const config=seasonConfig(rpg,date),daily=dailyMetrics({date,data,model,rpg,config,cardio:[]});
+assert.equal(daily.xp,54);assert.equal(daily.protein,30);assert.equal(daily.attributes.recovery,10);assert.equal(daily.attributes.movement,20);
+const totals=exerciseTotals(data,model,{id:'pushup',metric:'reps'});assert.equal(totals.life.reps,7);assert.equal(totals.week.reps,7);assert.equal(totals.best,4);
+const extra=dailyMetrics({date,data,model,rpg:[...rpg,{id:'r',kind:'routine-log',date,doneIds:['plank']}],config,cardio:[{date,minutes:20}]});assert.equal(extra.attributes.movement,daily.attributes.movement);
+assert.equal(activeStreak([{date:'2026-01-12',xp:10},{date:'2026-01-13',xp:10},{date,xp:0}],date),2);
+console.log('XP capped by activity/dimension, ordinary sleep recovery accepted, baseline excluded from volume, weekly/lifetime canonical logs and streak passed');

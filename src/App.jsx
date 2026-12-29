@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import {seasonConfig} from './season.js';
 import { LayoutDashboard, Target, ListChecks, Flame, Dumbbell, Apple, Snowflake, Wallet, Images } from 'lucide-react';
-import { buildModel, fmtLong, readHabitTaps, applyHabitTaps, nextHabitValue, writeHabitTap, isFinanceHidden } from './lib.js';
+import { buildModel, fmtLong, diffDays, readHabitTaps, applyHabitTaps, nextHabitValue, writeHabitTap, isFinanceHidden } from './lib.js';
 import Overview from './tabs/Overview.jsx';
 import Goals from './tabs/Goals.jsx';
 import Tasks from './tabs/Tasks.jsx';
@@ -113,8 +114,10 @@ export default function App() {
   };
   const tabs = hideFinance ? TABS.filter((t) => t.id !== 'finance') : TABS;
   const Active = (tabs.find((t) => t.id === tab) || tabs[0]).C;
-  const dayLabel = model.dayNum < 1 ? `Старт через ${1 - model.dayNum} дн.` : model.dayNum > meta.durationDays ? `Арка завершена` : `День ${model.dayNum} из ${meta.durationDays}`;
+  const season=seasonConfig(rpg,model.today),seasonDayNumber=diffDays(season.startDate,model.today)+1;
+  const oldDayLabel = model.dayNum < 1 ? `Старт через ${1 - model.dayNum} дн.` : model.dayNum > meta.durationDays ? `Арка завершена` : `День ${model.dayNum} из ${meta.durationDays}`;
 
+  const dayLabel=rpg.some(r=>r.id==='season-settings')?seasonDayNumber<1?'Сезон ещё не начался':seasonDayNumber>season.durationDays?'Сезон завершён':`День ${seasonDayNumber} из ${season.durationDays}`:oldDayLabel;
   return (
     <div className="min-h-screen pb-32 md:pb-10">
       {syncOpen && <SyncPanel sync={sync} onClose={()=>setSyncOpen(false)} />}

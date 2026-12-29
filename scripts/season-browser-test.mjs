@@ -1,0 +1,31 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+const base=process.env.BASE||'http://127.0.0.1:4191/bnb/';
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+for(const width of [390,1440]){
+ const ctx=await browser.newContext({viewport:{width,height:850},isMobile:width===390,hasTouch:width===390});const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)});page.on('dialog',d=>d.accept());page.setDefaultTimeout(12000);
+ await ctx.addInitScript(()=>{if(!localStorage.getItem('winter-arc-rpg-v1'))localStorage.setItem('winter-arc-rpg-v1',JSON.stringify([{id:'season-settings',kind:'season-settings',startDate:'2026-01-01',durationDays:60,waterMl:2000,sleepMin:7,sleepMax:8,wakeTime:'07:00'},{id:'profile',kind:'profile',date:'2026-01-01',weightKg:75,heightCm:170,goalWeightKg:72,pullups:2,pushups:12}]))});
+ await page.goto(base+'#/overview');await page.getByRole('heading',{name:'ДЕНЬ 14 / 60'}).waitFor();
+ await page.getByRole('button',{name:'+500 мл',exact:true}).click();
+ const water=page.getByLabel('Точное количество, мл');assert.equal(await water.inputValue(),'500');await water.fill('2000');
+ await page.getByLabel('Сон, ч',{exact:true}).fill('8.5');await page.getByLabel('Подъём',{exact:true}).fill('07:10');
+ await page.getByRole('button',{name:'Начать тренировку'}).click();await page.locator('.active-workout select').selectOption('pullup');
+ await page.getByLabel('Повторы',{exact:true}).fill('3');await page.getByRole('button',{name:'Записать подход'}).click();
+ await page.getByRole('button',{name:'Пауза',exact:false}).click();await page.getByRole('button',{name:'Продолжить',exact:false}).waitFor();
+ const first=await page.locator('.season-timer').textContent();await page.waitForTimeout(500);assert.equal(await page.locator('.season-timer').textContent(),first);
+ await page.reload();await page.getByRole('button',{name:'Продолжить',exact:false}).waitFor();assert.ok((await page.locator('.season-exercise').textContent()).includes('3 повт.'));
+ await page.getByRole('button',{name:'Продолжить',exact:false}).click();await page.getByLabel('Повторы',{exact:true}).fill('4');await page.getByRole('button',{name:'Записать подход'}).click();
+ await page.getByRole('button',{name:'Завершить',exact:true}).click();await page.getByRole('button',{name:'Начать тренировку'}).waitFor();
+ const rows=await page.evaluate(()=>JSON.parse(localStorage.getItem('winter-arc-workouts-v3')));assert.equal(rows.length,1);assert.deepEqual(rows[0].exercises[0].sets,[{reps:3},{reps:4}]);
+ await page.getByRole('button',{name:'Аналитика',exact:true}).click();await page.getByRole('heading',{name:'Прогресс упражнений'}).waitFor();assert.ok((await page.locator('.season-panel').filter({has:page.getByRole('heading',{name:'Прогресс упражнений'})}).locator('.season-kpis').textContent()).includes('7повт. · 2 подходов'));
+ await page.screenshot({path:'/tmp/season-analytics-'+width+'.png',fullPage:false});assert.ok(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)));
+ await page.getByRole('button',{name:'Рейтинг',exact:true}).click();await page.getByText('Восстановление',{exact:true}).waitFor();await page.getByRole('button',{name:'День',exact:true}).click();
+ await page.screenshot({path:'/tmp/season-dashboard-'+width+'.png',fullPage:false});
+ await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);await ctx.setOffline(true);await page.reload();await page.getByRole('heading',{name:'ДЕНЬ 14 / 60'}).waitFor();
+ assert.equal(await page.getByLabel('Точное количество, мл').inputValue(),'2000');
+ await page.getByRole('button',{name:'Начать тренировку'}).click();await page.locator('.active-workout select').selectOption('pushup');await page.getByLabel('Повторы',{exact:true}).fill('5');await page.getByRole('button',{name:'Записать подход'}).click();await page.reload();
+ assert.ok((await page.locator('.season-exercise').textContent()).includes('5 повт.'));await page.getByRole('button',{name:'Завершить',exact:true}).click();
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('winter-arc-workouts-v3')).length),2);
+ assert.ok(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)));assert.deepEqual(errors,[]);await ctx.close();console.log(width+'px: season, water, longer sleep, timer pause/resume/reload, 2 sets, independent baseline, analytics and offline journal passed');
+}
+await browser.close();
