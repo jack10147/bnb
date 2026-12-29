@@ -1,0 +1,33 @@
+import React,{useEffect,useState} from 'react';
+import {KEYS,useLocal,uid} from '../personal.js';
+import {fmtLong} from '../lib.js';
+import './season.css';
+const DRAFT='winter-arc-local-active-v1';
+const get=()=>{try{return JSON.parse(localStorage.getItem(DRAFT))||null}catch{return null}};
+const ms=(s,now)=>s.accumulated+(s.runningAt?Math.max(0,now-s.runningAt):0);
+const clock=t=>{const secs=Math.floor(t/1000);return [Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(n=>String(n).padStart(2,'0')).join(':')};
+const empty={reps:'',weight:'',seconds:'',distanceKm:'',timeMin:''};
+export default function ActiveWorkout({data,model}){
+ const [rows,setRows]=useLocal(KEYS.workouts,[]),[programs]=useLocal(KEYS.programs,[]),[schedule]=useLocal(KEYS.schedule,{});
+ const [session,setSession]=useState(get),[now,setNow]=useState(Date.now()),[choice,setChoice]=useState(''),[input,setInput]=useState(empty),[message,setMessage]=useState('');
+ const catalog=data.exercises||[],byId=id=>catalog.find(e=>e.id===id),plan=programs.find(p=>p.id===schedule[model.today]),[program,setProgram]=useState(plan?.id||'');
+ const selected=programs.find(p=>p.id===program);
+ useEffect(()=>{if(!session?.runningAt)return;const i=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(i)},[session?.runningAt]);
+ useEffect(()=>{const h=()=>setSession(get());window.addEventListener('storage',h);window.addEventListener('arc-session',h);return()=>{window.removeEventListener('storage',h);window.removeEventListener('arc-session',h)}},[]);
+ function store(next){try{if(next)localStorage.setItem(DRAFT,JSON.stringify(next));else localStorage.removeItem(DRAFT);setSession(next);window.dispatchEvent(new Event('arc-session'));setNow(Date.now());}catch{setMessage('Не удалось сохранить черновик. Проверьте память браузера.');}}
+ function start(){const s={id:uid(),date:model.today,type:selected?.name||'Силовая',runningAt:Date.now(),accumulated:0,items:selected?.items?.map(e=>({id:e.id,target:e.sets,sets:[]}))||[]};store(s);setChoice(s.items[0]?.id||'');}
+ const current=choice||session?.items[0]?.id||'',ex=byId(current),metric=ex?.metric||'reps',field=metric==='seconds'?'seconds':metric==='time'?'timeMin':metric==='distance'?'distanceKm':'reps';
+ const valid=current&&((Number(input[field])>0)||(metric==='weight'&&Number(input.weight)>0))&&Object.values(input).every(v=>v===''||Number.isFinite(Number(v))&&Number(v)>=0);
+ function addSet(){if(!valid)return;const fields=Object.fromEntries(Object.entries(input).filter(([k,v])=>v!==''&&(k===field||k==='weight'||metric==='weight'&&k==='reps')).map(([k,v])=>[k,Number(v)]));const items=[...session.items];let item=items.findIndex(x=>x.id===current);if(item<0){items.push({id:current,sets:[]});item=items.length-1}items[item]={...items[item],sets:[...items[item].sets,fields]};store({...session,items});setMessage('Подход записан.');setInput(empty);}
+ const count=session?.items.reduce((s,e)=>s+e.sets.length,0)||0;
+ function end(){if(!count)return;if(!confirm('Завершить тренировку и сохранить '+count+' подходов?'))return;const row={id:session.id,date:session.date,type:session.type,durationMin:Math.max(1,Math.round(ms(session,Date.now())/60000)),notes:'',exercises:session.items.filter(e=>e.sets.length).map(({id,sets})=>({id,sets}))};setRows(old=>old.some(x=>x.id===row.id)?old:[...old,row]);try{if(JSON.parse(localStorage.getItem(KEYS.workouts)||'[]').some(x=>x.id===row.id)){store(null);setMessage('Тренировка сохранена. Все подходы учтены в журнале.');}}catch{}}
+ // If finishing was interrupted after writing the canonical log, never create a second session.
+ useEffect(()=>{if(session&&rows.some(r=>r.id===session.id))store(null)},[session?.id,rows]);
+ if(!session)return <section className="season-panel active-workout"><div className="season-art" data-art="workout"><small>ТРЕНИРОВКА / СЕГОДНЯ</small><h2>{selected?.name||'Готов к тренировке?'}</h2><p>{selected?.items?.length?selected.items.length+' упражнений по плану':'Свободная тренировка · добавляйте упражнения по ходу'}</p></div><label>Программа<select aria-label="Программа" value={program} onChange={e=>setProgram(e.target.value)}><option value="">Свободная тренировка</option>{programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><button className="season-primary" onClick={start}>▶ Начать тренировку</button>{message&&<p role="status">{message}</p>}</section>;
+ return <section className="season-panel active-workout"><small>ТРЕНИРОВКА В ПРОЦЕССЕ · {fmtLong(session.date)}</small><h2>{session.type}</h2><div className="season-timer">{clock(ms(session,now))}</div><div className="season-actions"><button onClick={()=>store({...session,accumulated:ms(session,Date.now()),runningAt:session.runningAt?null:Date.now()})}>{session.runningAt?'Ⅱ Пауза':'▶ Продолжить'}</button><span>{count} подходов</span><button onClick={end} disabled={!count}>Завершить</button></div><label>Упражнение<select aria-label="Упражнение" value={current} onChange={e=>{setChoice(e.target.value);setInput(empty)}}><option value="">Выбрать упражнение</option>{catalog.map(e=><option value={e.id} key={e.id}>{e.name}</option>)}</select></label>
+ {session.items.length>0&&<div className="season-actions">{session.items.map(e=><button key={e.id} aria-pressed={current===e.id} onClick={()=>{setChoice(e.id);setInput(empty)}}>{byId(e.id)?.name||e.id} · {e.sets.length}{e.target?('/'+e.target):''}</button>)}</div>}
+ <div className="season-actions">{[[field,{reps:'Повторы',seconds:'Секунды',distanceKm:'Километры',timeMin:'Минуты'}[field]],...(metric==='reps'||metric==='weight'?[['weight','Вес, кг']]:[])].map(([k,label])=><label key={k}>{label}<input type="number" min="0" step={k==='reps'?'1':'any'} inputMode="decimal" value={input[k]} onChange={e=>setInput(x=>({...x,[k]:e.target.value}))}/></label>)}</div>
+ <button className="season-primary" disabled={!valid} onClick={addSet}>＋ Записать подход</button><p role="status">{message}</p>
+ {session.items.filter(e=>e.sets.length).map(e=><div key={e.id} className="season-exercise"><b>{byId(e.id)?.name||e.id}</b>{e.sets.map((s,i)=><div key={i}><span>#{i+1} · {Object.entries(s).map(([k,v])=>v+' '+({reps:'повт.',weight:'кг',seconds:'сек',timeMin:'мин',distanceKm:'км'}[k])).join(' · ')}</span><button aria-label={'Удалить подход '+(i+1)} onClick={()=>store({...session,items:session.items.map(x=>x.id===e.id?{...x,sets:x.sets.filter((_,j)=>j!==i)}:x)})}>×</button></div>)}</div>)}
+ <button onClick={()=>{if(confirm('Удалить незавершённую тренировку и её подходы?'))store(null)}}>Отменить черновик</button><small>Черновик автоматически хранится на этом устройстве; завершённая тренировка участвует в приватной синхронизации.</small></section>;
+}

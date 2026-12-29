@@ -1,4 +1,5 @@
 import React from 'react';
+import SeasonDashboard from '../components/SeasonDashboard.jsx';
 import { AreaChart, Area, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, BarChart, Bar as RBar, ReferenceLine, Cell } from 'recharts';
 import { Scale, Flame, ListChecks, Trophy, CheckCircle2, Circle, Snowflake, Utensils, TrendingDown, Goal, CalendarDays, Wallet } from 'lucide-react';
 import {KEYS,useLocal} from '../personal.js';
@@ -63,7 +64,7 @@ export default function Overview({ data, model, onToggleHabit }) {
   }).filter(Boolean);
 
   return (
-    <div className="space-y-4 md:space-y-5">
+    <div className="space-y-4 md:space-y-5"><SeasonDashboard data={data} model={model}/><details className="season-panel"><summary>Дополнительная сводка Winter Arc</summary><div className="space-y-4 mt-4">
       {/* Hero */}
       <Card className="relative overflow-hidden !p-5 sm:!p-7">
         <div className="absolute -right-10 -top-10 opacity-[.06] pointer-events-none"><Snowflake size={260} /></div>
@@ -356,6 +357,6 @@ export default function Overview({ data, model, onToggleHabit }) {
           </div>
         </Card>
       </div>
-    </div>
+    </div></details></div>
   );
 }
