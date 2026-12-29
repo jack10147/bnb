@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-export const KEYS={meals:'winter-arc-meals-v2',programs:'winter-arc-programs-v2',schedule:'winter-arc-schedule-v2',exercises:'winter-arc-exercises-v2',recipes:'winter-arc-recipes-v2',habit:'winter-arc-habit-taps',tasks:'winter-arc-my-tasks',expenses:'winter-arc-expenses',wallet:'winter-arc-wallet-topups',habits:'winter-arc-custom-habits-v3',workouts:'winter-arc-workouts-v3',cardio:'winter-arc-cardio-v3',habitEdits:'winter-arc-habit-edits-v3',taskEdits:'winter-arc-task-edits-v3'};
+export const KEYS={meals:'winter-arc-meals-v2',programs:'winter-arc-programs-v2',schedule:'winter-arc-schedule-v2',exercises:'winter-arc-exercises-v2',recipes:'winter-arc-recipes-v2',habit:'winter-arc-habit-taps',tasks:'winter-arc-my-tasks',expenses:'winter-arc-expenses',wallet:'winter-arc-wallet-topups',habits:'winter-arc-custom-habits-v3',workouts:'winter-arc-workouts-v3',cardio:'winter-arc-cardio-v3',habitEdits:'winter-arc-habit-edits-v3',taskEdits:'winter-arc-task-edits-v3',rpg:'winter-arc-rpg-v1'};
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 export function read(key,fallback){try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch {return fallback;}}
 export function useLocal(key,fallback){

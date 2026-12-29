@@ -6,6 +6,7 @@ import Goals from './tabs/Goals.jsx';
 import Tasks from './tabs/Tasks.jsx';
 import Habits from './tabs/Habits.jsx';
 import Sport from './tabs/Sport.jsx';
+import {RPG_EXERCISES,profileOverlay} from './rpg.js';
 import {STARTERS} from './components/TrainingPlan.jsx';
 import Nutrition from './tabs/Nutrition.jsx';
 import Finance from './tabs/Finance.jsx';
@@ -31,7 +32,7 @@ const TABS = [
 ];
 
 const tabFromHash = () => {
-  const h = window.location.hash.replace(/^#\/?/, '');
+  const h = window.location.hash.replace(/^#\/?/, '').split('?')[0];
   return TABS.some((t) => t.id === h) ? h : 'overview';
 };
 
@@ -46,6 +47,7 @@ export default function App() {
   const [tasks] = useLocal(KEYS.tasks, []);
   const [taskEdits] = useLocal(KEYS.taskEdits, []);
   const [workouts] = useLocal(KEYS.workouts, []);
+  const [rpg] = useLocal(KEYS.rpg, []);
   const [personalExercises] = useLocal(KEYS.exercises, []);
 
   const [syncOpen,setSyncOpen]=useState(false);
@@ -101,7 +103,7 @@ export default function App() {
   );
   if (!data) return <div className="min-h-screen flex items-center justify-center text-slate-400"><Snowflake className="animate-spin mr-2" size={18} /> Загрузка…</div>;
 
-  const view = applyMeals(applyHabitTaps(applyPersonal(data,{habits,habitEdits,tasks,taskEdits,workouts,exercises:[...STARTERS.map(e=>({...e,metric:'reps',unit:'повт.'})),...personalExercises]}), habitTaps), personalMeals);
+  const view = profileOverlay(applyMeals(applyHabitTaps(applyPersonal(data,{habits,habitEdits,tasks,taskEdits,workouts,exercises:[...RPG_EXERCISES,...STARTERS.filter(s=>!RPG_EXERCISES.some(r=>r.id===s.id)).map(e=>({...e,metric:'reps',unit:'повт.'})),...personalExercises]}), habitTaps), personalMeals),rpg);
   const model = buildModel(view);
   const { meta } = view;
   const onToggleHabit = (habit) => {

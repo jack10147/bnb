@@ -1,12 +1,17 @@
 import React from 'react';
 import { AreaChart, Area, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, BarChart, Bar as RBar, ReferenceLine, Cell } from 'recharts';
 import { Scale, Flame, ListChecks, Trophy, CheckCircle2, Circle, Snowflake, Utensils, TrendingDown, Goal, CalendarDays, Wallet } from 'lucide-react';
+import {KEYS,useLocal} from '../personal.js';
+import {progression,profileFrom,consistency} from '../rpg.js';
 import { Card, CardTitle, Ring, Bar, Delta, ChartTooltip, Empty } from '../components/ui.jsx';
 import MonthCalendar from '../components/MonthCalendar.jsx';
 import { fmtNum, fmtShort, fmtLong, dayNutrition, dayTasks, dayHabits, habitStreak, exerciseSeries, latestWeight, pct, arcWeek, plural, addDays, weekday, diffDays, habitDone, habitFrac, weightGoal, habitDayCell, perfectDaysStreak, monthDates, sumPnlUsd, fmtUsd, isFinanceHidden, monthLabel } from '../lib.js';
 
 export default function Overview({ data, model, onToggleHabit }) {
   const { targets, habits, meta } = data;
+  const [rpg]=useLocal(KEYS.rpg,[]),[workouts]=useLocal(KEYS.workouts,[]),[cardio]=useLocal(KEYS.cardio,[]);
+  const fit=progression(rpg,model.today),fitXp=consistency(rpg,workouts,cardio,model.today);
+
   const today = model.get(model.today) || {};
   const n = dayNutrition(today);
   const t = dayTasks(today);
@@ -45,7 +50,7 @@ export default function Overview({ data, model, onToggleHabit }) {
   const weightChart = Array.from({ length: Math.max(1, diffDays(meta.startDate, chartEnd) + 1) }, (_, i) => {
     const d = addDays(meta.startDate, i);
     const wt = d <= model.today ? model.get(d)?.weight ?? null : null;
-    const plan = g ? +(g.start - (g.start - g.goal) * Math.min(1, i / planDays)).toFixed(2) : null;
+    const plan = g?.date ? +(g.start - (g.start - g.goal) * Math.min(1, i / planDays)).toFixed(2) : null;
     return { label: fmtShort(d), weight: wt, plan };
   });
 
@@ -93,6 +98,10 @@ export default function Overview({ data, model, onToggleHabit }) {
         </div>
       </Card>
 
+      <a href="#/sport" aria-label="Открыть фитнес RPG" className="block rpg-overview-entry">
+        <div className="rpg-overview-level"><Trophy size={24}/><b>{fit.level}</b><small>УРОВЕНЬ / 100</small></div>
+        <div className="min-w-0"><small>WINTER ARC / CALISTHENICS</small><h2>{fit.phase.name} · ступень {fit.phase.tier}/10</h2><p>{profileFrom(rpg)?`${fit.complete} из 99 рубежей · ${fitXp.xp} XP регулярности`:'Настройте личные цели и начните путь калистеники'}</p><div className="rpg-bar mt-2"><span style={{width:fit.complete/99*100+'%'}}/></div></div><span className="rpg-overview-arrow">→</span>
+      </a>
       {/* KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
         <Card>

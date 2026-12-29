@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {TRACKS,RPG_BY_ID,progression,weeklyPlan,setupFromHash,profileOverlay,consistency} from '../src/rpg.js';
+assert.equal(TRACKS.length,9);assert.equal(TRACKS.flatMap(x=>x.tiers).length,99);
+assert.equal(progression([]).level,1);
+const fixture={id:'profile',kind:'profile',date:'2026-01-01',weightKg:73,heightCm:171,goalWeightKg:68,pullups:1,pushups:4,equipment:{bar:true,parallel:true,mat:true,dumbbells:true,bench:true,barbell:false,bands:false}};
+const initial=progression([fixture]);assert.equal(initial.level,4);
+assert.equal(initial.phase.tier,1);
+const raised=progression([fixture,{kind:'result',id:'x',exId:'pushup',value:8,date:'2026-01-02'}]);assert.equal(raised.level,6);
+assert.ok(raised.level>initial.level);
+const all=Object.entries(TRACKS.flatMap(t=>t.tiers).reduce((a,[id,min])=>({...a,[id]:Math.max(a[id]||0,min)}),{})).map(([exId,value],i)=>({id:'test-'+i,kind:'result',exId,value,date:'2026-01-02'}));
+assert.equal(progression(all).level,100);assert.equal(progression(all).phase.tier,10);
+for(const [level,e] of [[initial,fixture.equipment],[progression(all),{bar:true,parallel:true,mat:true,bench:true,barbell:true,dumbbells:true,bands:true}]]){
+ const p=weeklyPlan(level,e);assert.equal(p.length,7);assert.equal(p.filter(d=>d.style==='strength').length,3);assert.ok(p.every(d=>d.items.every(x=>RPG_BY_ID[x.id])));
+ assert.ok(!p.flatMap(d=>d.items).some(x=>x.id==='rope-cardio'));if(level.level<10)assert.ok(!p.flatMap(d=>d.items).some(x=>['band-pullup','diamond-pushup','archer-pushup'].includes(x.id)));
+}
+assert.equal(setupFromHash('#/sport?setup='+Buffer.from(JSON.stringify(fixture)).toString('base64url')).pushups,4);
+assert.equal(setupFromHash('#/sport?setup=invalid'),null);
+assert.equal(setupFromHash('#/sport?setup='+Buffer.from(JSON.stringify({...fixture,pullups:-5})).toString('base64url')),null);
+const data={days:{},targets:{calories:1111}};assert.equal(profileOverlay(data,[fixture]).days['2026-01-01'].weight,73);
+assert.equal(profileOverlay(data,[{id:'nutrition-targets',kind:'nutrition-targets',calories:2100,protein:100,fat:60,carbs:250}]).targets.calories,2100);
+const check=[{kind:'checkin',date:'2026-01-01'}];assert.equal(consistency(check,[{date:'2026-01-01'}],[{date:'2026-01-01'}],'2026-01-02').xp,10);
+console.log('RPG unit tests passed');
+const {KEYS}=await import('../src/personal.js');
+const {capture,parseRemote,asBackup,mergeRecords}=await import('../src/sync.js');
+const meal={id:'m1',date:'2026-01-01',type:'Перекус',name:'Synthetic meal',kcal:100};
+const initialSync=capture({},{[KEYS.rpg]:[fixture],[KEYS.meals]:[meal]},'test',123);
+const roundtrip=asBackup(parseRemote({version:2,records:initialSync}));assert.equal(roundtrip.values[KEYS.rpg][0].id,'profile');assert.equal(roundtrip.values[KEYS.meals][0].id,'m1');
+const updated={...fixture,pushups:5};const revised=capture(initialSync,{[KEYS.rpg]:[updated],[KEYS.meals]:[meal]},'test',124);
+assert.equal(asBackup(mergeRecords(initialSync,revised)).values[KEYS.rpg][0].pushups,5);
+console.log('Private-state sync roundtrip passed');

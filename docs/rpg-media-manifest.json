@@ -1,0 +1,596 @@
+[
+  {
+    "id": "pullup",
+    "exercise": "Подтягивания прямым хватом",
+    "category": "Тяга",
+    "still": "public/sport/rpg/pullup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Подтягивания прямым хватом. Возьмитесь за перекладину чуть шире плеч, начните из контролируемого виса. Потяните грудь к перекладине, подбородок выше грифа без вытягивания шеи. Плавно вернитесь к выпрямленным рукам. Safety: Не раскачивайтесь и не делайте рывков; используйте резинку при необходимости.",
+    "animationPrompt": null
+  },
+  {
+    "id": "wide-pullup",
+    "exercise": "Подтягивания широким хватом",
+    "category": "Тяга",
+    "still": "public/sport/rpg/wide-pullup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Подтягивания широким хватом. Хват умеренно шире плеч, не экстремальный. Тянитесь вверх без раскачки; подбородок проходит перекладину. Контролируйте спуск до комфортной прямой руки. Safety: При дискомфорте плеч уменьшите ширину хвата; это цель, не обязательное стартовое упражнение.",
+    "animationPrompt": null
+  },
+  {
+    "id": "band-pullup",
+    "exercise": "Подтягивания с резинкой",
+    "category": "Тяга",
+    "still": "public/sport/rpg/band-pullup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Подтягивания с резинкой. Надёжно закрепите подходящую резинку на перекладине. Установите одну стопу или колено с безопасной опоры; выполните подтягивание. Вернитесь медленно, аккуратно выйдите из резинки. Safety: Начните с достаточной помощи; проверьте резинку на повреждения.",
+    "animationPrompt": null
+  },
+  {
+    "id": "body-row",
+    "exercise": "Австралийские подтягивания",
+    "category": "Тяга",
+    "still": "public/sport/rpg/body-row.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Австралийские подтягивания. Возьмитесь за устойчивую низкую перекладину. Выпрямите корпус, стопы на полу, тяните грудь к грифу. Плавно вернитесь вниз. Safety: Чем вертикальнее тело, тем легче. Нужна закреплённая опора.",
+    "animationPrompt": null
+  },
+  {
+    "id": "scapular-pull",
+    "exercise": "Лопаточные подтягивания",
+    "category": "Тяга",
+    "still": "public/sport/rpg/scapular-pull.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Лопаточные подтягивания. Повисните на перекладине с выпрямленными руками. Опустите плечи и слегка приподнимите корпус движением лопаток. Вернитесь в свободный контролируемый вис. Safety: Локти не сгибаются; не провоцируйте боль.",
+    "animationPrompt": null
+  },
+  {
+    "id": "dead-hang",
+    "exercise": "Контролируемый вис",
+    "category": "Тяга",
+    "still": "public/sport/rpg/dead-hang.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Контролируемый вис. Возьмитесь за перекладину. Удерживайте тело спокойно, плечи в комфортном положении. Спуститесь на платформу, не падайте. Safety: При боли в плече прекратите.",
+    "animationPrompt": null
+  },
+  {
+    "id": "pushup",
+    "exercise": "Отжимания от пола",
+    "category": "Жим",
+    "still": "public/sport/rpg/pushup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания от пола. Ладони немного шире плеч, тело прямое. Сгибайте локти примерно под углом 30–45° к корпусу. Опуститесь контролируемо и выпрямите руки. Safety: Валидный повтор: без провисания таза и неполного диапазона.",
+    "animationPrompt": null
+  },
+  {
+    "id": "incline-pushup",
+    "exercise": "Отжимания от высокой опоры",
+    "category": "Жим",
+    "still": "public/sport/rpg/incline-pushup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания от высокой опоры. Упритесь ладонями в устойчивую высокую опору. Держите тело прямым и опустите грудь к опоре. Оттолкнитесь до прямых рук. Safety: Чем выше опора, тем легче; исключите скользящую мебель.",
+    "animationPrompt": null
+  },
+  {
+    "id": "diamond-pushup",
+    "exercise": "Узкие отжимания",
+    "category": "Жим",
+    "still": "public/sport/rpg/diamond-pushup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Узкие отжимания. Ладони расположите ближе плеч, в удобном положении запястий. Опускайтесь ровным корпусом, локти близко к телу. Выпрямите руки. Safety: Не нужно соединять пальцы, если это неудобно запястьям.",
+    "animationPrompt": null
+  },
+  {
+    "id": "decline-pushup",
+    "exercise": "Отжимания с поднятыми ногами",
+    "category": "Жим",
+    "still": "public/sport/rpg/decline-pushup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания с поднятыми ногами. Поставьте стопы на низкую устойчивую опору. Сохраняя прямой корпус, плавно согните локти. Выпрямите руки без рывка. Safety: Начните с небольшой высоты; не нагружайте больное плечо.",
+    "animationPrompt": null
+  },
+  {
+    "id": "archer-pushup",
+    "exercise": "Отжимания лучника",
+    "category": "Жим",
+    "still": "public/sport/rpg/archer-pushup.webp",
+    "motion": "public/sport/rpg/archer-pushup.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания лучника. Поставьте ладони шире плеч, стопы устойчиво. Смещайтесь к одной руке, другая остаётся ближе к прямой. Вернитесь и смените сторону. Safety: Считайте на слабую сторону, без боли; сначала высокая опора.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Отжимания лучника. Поставьте ладони шире плеч, стопы устойчиво. Смещайтесь к одной руке, другая остаётся ближе к прямой. Вернитесь и смените сторону. Safety: Считайте на слабую сторону, без боли; сначала высокая опора."
+  },
+  {
+    "id": "dip-support",
+    "exercise": "Упор на брусьях",
+    "category": "Брусья",
+    "still": "public/sport/rpg/dip-support.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Упор на брусьях. С устойчивой ступеньки выйдите в упор на прямых руках. Опустите плечи, держите туловище устойчивым. Спуститесь на опору. Safety: Не проваливайтесь в плечах; не прыгайте с брусьев.",
+    "animationPrompt": null
+  },
+  {
+    "id": "assisted-dip",
+    "exercise": "Отжимания на брусьях с опорой",
+    "category": "Брусья",
+    "still": "public/sport/rpg/assisted-dip.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания на брусьях с опорой. Встаньте между устойчивыми брусьями, стопы на платформе для помощи. Согните руки до комфортного диапазона. Оттолкнитесь, используя ноги только для нужной помощи. Safety: Не опускайтесь глубоко и не терпите боль в плечах.",
+    "animationPrompt": null
+  },
+  {
+    "id": "dip",
+    "exercise": "Отжимания на брусьях",
+    "category": "Брусья",
+    "still": "public/sport/rpg/dip.webp",
+    "motion": "public/sport/rpg/dip.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания на брусьях. Выйдите в устойчивый упор. Опускайтесь плавно до комфортной глубины, не проваливая плечи. Выжмите себя до прямых рук. Safety: Без рывка и глубокого опускания; осваивайте после упора и помощи.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Отжимания на брусьях. Выйдите в устойчивый упор. Опускайтесь плавно до комфортной глубины, не проваливая плечи. Выжмите себя до прямых рук. Safety: Без рывка и глубокого опускания; осваивайте после упора и помощи."
+  },
+  {
+    "id": "scapular-push",
+    "exercise": "Лопаточные отжимания",
+    "category": "Корпус",
+    "still": "public/sport/rpg/scapular-push.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Лопаточные отжимания. Встаньте в высокий упор, руки прямые. Сведите лопатки в комфортном диапазоне. Оттолкните грудь от пола, разводя лопатки. Safety: Не сгибайте локти и не выгибайте поясницу.",
+    "animationPrompt": null
+  },
+  {
+    "id": "plank",
+    "exercise": "Планка",
+    "category": "Корпус",
+    "still": "public/sport/rpg/plank.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Планка. Локти под плечами, стопы устойчивы. Держите таз и плечи на одной линии, живот напряжён. Дышите, затем опуститесь на колени. Safety: Не задерживайте дыхание, сокращайте время при потере формы.",
+    "animationPrompt": null
+  },
+  {
+    "id": "dead-bug",
+    "exercise": "Мёртвый жук",
+    "category": "Корпус",
+    "still": "public/sport/rpg/dead-bug.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Мёртвый жук. Лягте на спину, руки вверх, колени согнуты. Медленно отведите разноимённую руку и ногу. Вернитесь и смените стороны. Safety: Не выгибайте поясницу; уменьшите амплитуду.",
+    "animationPrompt": null
+  },
+  {
+    "id": "hollow-hold",
+    "exercise": "Поза лодочки (hollow hold)",
+    "category": "Корпус",
+    "still": "public/sport/rpg/hollow-hold.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Поза лодочки (hollow hold). Лягте на спину, согните колени для регрессии. Прижмите поясницу к полу, приподнимите плечи. Удерживайте с дыханием, затем мягко опуститесь. Safety: Разгибайте ноги только при сохранении контакта поясницы с полом.",
+    "animationPrompt": null
+  },
+  {
+    "id": "hanging-knee-raise",
+    "exercise": "Подъём коленей в висе",
+    "category": "Корпус",
+    "still": "public/sport/rpg/hanging-knee-raise.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Подъём коленей в висе. Возьмитесь за перекладину в спокойном висе. Подтяните согнутые колени к тазу, без раскачки. Медленно опустите. Safety: Если хват слабый, выполните подъём коленей сидя.",
+    "animationPrompt": null
+  },
+  {
+    "id": "seated-compression",
+    "exercise": "Подъём прямых ног сидя",
+    "category": "L-sit",
+    "still": "public/sport/rpg/seated-compression.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Подъём прямых ног сидя. Сядьте с вытянутыми ногами, ладони рядом с бёдрами. Поднимите пятки над полом без рывка. Плавно опустите и повторите. Safety: Можно поднимать по одной ноге; не сутультесь чрезмерно.",
+    "animationPrompt": null
+  },
+  {
+    "id": "tuck-lsit",
+    "exercise": "L-sit с согнутыми коленями",
+    "category": "L-sit",
+    "still": "public/sport/rpg/tuck-lsit.webp",
+    "motion": "public/sport/rpg/tuck-lsit.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: L-sit с согнутыми коленями. Обопритесь на паралетсы, руки прямые. Приподнимите тело и подтяните колени к груди. Удерживайте, затем плавно поставьте ноги. Safety: Используйте низкие устойчивые опоры; берегите запястья.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: L-sit с согнутыми коленями. Обопритесь на паралетсы, руки прямые. Приподнимите тело и подтяните колени к груди. Удерживайте, затем плавно поставьте ноги. Safety: Используйте низкие устойчивые опоры; берегите запястья."
+  },
+  {
+    "id": "one-leg-lsit",
+    "exercise": "L-sit с одной прямой ногой",
+    "category": "L-sit",
+    "still": "public/sport/rpg/one-leg-lsit.webp",
+    "motion": "public/sport/rpg/one-leg-lsit.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: L-sit с одной прямой ногой. Из устойчивого упора подтяните колени. Выпрямите одну ногу параллельно полу. Удерживайте, затем поменяйте ноги. Safety: Записывайте время на слабую сторону.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: L-sit с одной прямой ногой. Из устойчивого упора подтяните колени. Выпрямите одну ногу параллельно полу. Удерживайте, затем поменяйте ноги. Safety: Записывайте время на слабую сторону."
+  },
+  {
+    "id": "lsit",
+    "exercise": "Полный L-sit",
+    "category": "L-sit",
+    "still": "public/sport/rpg/lsit.webp",
+    "motion": "public/sport/rpg/lsit.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Полный L-sit. На устойчивых паралетсах выпрямите руки. Поднимите обе прямые ноги параллельно полу. Удержите прямые руки, контролируемо опустите ноги. Safety: Не форсируйте прямые ноги при потере формы.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Полный L-sit. На устойчивых паралетсах выпрямите руки. Поднимите обе прямые ноги параллельно полу. Удержите прямые руки, контролируемо опустите ноги. Safety: Не форсируйте прямые ноги при потере формы."
+  },
+  {
+    "id": "tuck-front-lever",
+    "exercise": "Передний вис: группировка",
+    "category": "Передний вис",
+    "still": "public/sport/rpg/tuck-front-lever.webp",
+    "motion": "public/sport/rpg/tuck-front-lever.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Передний вис: группировка. С перекладины активируйте лопатки и согните колени. Контролируемо приподнимите корпус ближе к горизонтали. Удержите, затем плавно опуститесь. Safety: Осваивайте только после базы тяги и с тренером при необходимости.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Передний вис: группировка. С перекладины активируйте лопатки и согните колени. Контролируемо приподнимите корпус ближе к горизонтали. Удержите, затем плавно опуститесь. Safety: Осваивайте только после базы тяги и с тренером при необходимости."
+  },
+  {
+    "id": "advanced-tuck-front-lever",
+    "exercise": "Передний вис: открытая группировка",
+    "category": "Передний вис",
+    "still": "public/sport/rpg/advanced-tuck-front-lever.webp",
+    "motion": "public/sport/rpg/advanced-tuck-front-lever.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Передний вис: открытая группировка. Выйдите в группировку, руки прямые. Плавно отведите колени дальше от груди, удерживая корпус горизонтально. Укоротите рычаг и выйдите из позиции. Safety: Не форсируйте раскрытие таза и берегите локти.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Передний вис: открытая группировка. Выйдите в группировку, руки прямые. Плавно отведите колени дальше от груди, удерживая корпус горизонтально. Укоротите рычаг и выйдите из позиции. Safety: Не форсируйте раскрытие таза и берегите локти."
+  },
+  {
+    "id": "one-leg-front-lever",
+    "exercise": "Передний вис: одна нога",
+    "category": "Передний вис",
+    "still": "public/sport/rpg/one-leg-front-lever.webp",
+    "motion": "public/sport/rpg/one-leg-front-lever.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Передний вис: одна нога. В устойчивой группировке выпрямите одну ногу. Держите корпус и ногу близко к горизонтали. Соберите группировку перед выходом. Safety: Записывайте слабую сторону; без рывка.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Передний вис: одна нога. В устойчивой группировке выпрямите одну ногу. Держите корпус и ногу близко к горизонтали. Соберите группировку перед выходом. Safety: Записывайте слабую сторону; без рывка."
+  },
+  {
+    "id": "straddle-front-lever",
+    "exercise": "Передний вис: ноги врозь",
+    "category": "Передний вис",
+    "still": "public/sport/rpg/straddle-front-lever.webp",
+    "motion": "public/sport/rpg/straddle-front-lever.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Передний вис: ноги врозь. Выйдите в доступную горизонтальную прогрессию. Контролируемо разведите и выпрямите ноги. Соберите группировку перед спуском. Safety: Сохраняйте прямые руки, без перенапряжения плеч.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Передний вис: ноги врозь. Выйдите в доступную горизонтальную прогрессию. Контролируемо разведите и выпрямите ноги. Соберите группировку перед спуском. Safety: Сохраняйте прямые руки, без перенапряжения плеч."
+  },
+  {
+    "id": "front-lever",
+    "exercise": "Полный передний вис",
+    "category": "Передний вис",
+    "still": "public/sport/rpg/front-lever.webp",
+    "motion": "public/sport/rpg/front-lever.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Полный передний вис. Из подготовленной прогрессии выпрямите обе ноги. Удержите прямую линию тела горизонтально, руки выпрямлены. Сократите рычаг и плавно опуститесь. Safety: Продвинутая цель, не пробовать в начале; по возможности с тренером.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Полный передний вис. Из подготовленной прогрессии выпрямите обе ноги. Удержите прямую линию тела горизонтально, руки выпрямлены. Сократите рычаг и плавно опуститесь. Safety: Продвинутая цель, не пробовать в начале; по возможности с тренером."
+  },
+  {
+    "id": "chest-to-bar",
+    "exercise": "Высокие подтягивания",
+    "category": "Выход силы",
+    "still": "public/sport/rpg/chest-to-bar.webp",
+    "motion": "public/sport/rpg/chest-to-bar.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Высокие подтягивания. Возьмитесь за перекладину прямым хватом. Мощно, но без киппинга, потяните верх груди к перекладине. Вернитесь под контролем. Safety: Только после уверенных обычных подтягиваний; без рывка.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Высокие подтягивания. Возьмитесь за перекладину прямым хватом. Мощно, но без киппинга, потяните верх груди к перекладине. Вернитесь под контролем. Safety: Только после уверенных обычных подтягиваний; без рывка."
+  },
+  {
+    "id": "straight-bar-dip",
+    "exercise": "Отжимания в упоре на перекладине",
+    "category": "Выход силы",
+    "still": "public/sport/rpg/straight-bar-dip.webp",
+    "motion": "public/sport/rpg/straight-bar-dip.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания в упоре на перекладине. С безопасной платформы выйдите в упор над перекладиной. Плавно согните локти в доступном диапазоне. Выпрямите руки, сохраняя устойчивость. Safety: Стабильная перекладина и достаточный контроль упора обязательны.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Отжимания в упоре на перекладине. С безопасной платформы выйдите в упор над перекладиной. Плавно согните локти в доступном диапазоне. Выпрямите руки, сохраняя устойчивость. Safety: Стабильная перекладина и достаточный контроль упора обязательны."
+  },
+  {
+    "id": "low-transition",
+    "exercise": "Переход выхода силы на низком грифе",
+    "category": "Выход силы",
+    "still": "public/sport/rpg/low-transition.webp",
+    "motion": "public/sport/rpg/low-transition.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Переход выхода силы на низком грифе. Держитесь за низкую надёжную перекладину, ноги на полу. С помощью ног потянитесь и переведите грудь над грифом, локти симметрично. Вернитесь контролируемо. Safety: Не висите на одной руке и не форсируйте поворот запястий.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Переход выхода силы на низком грифе. Держитесь за низкую надёжную перекладину, ноги на полу. С помощью ног потянитесь и переведите грудь над грифом, локти симметрично. Вернитесь контролируемо. Safety: Не висите на одной руке и не форсируйте поворот запястий."
+  },
+  {
+    "id": "band-muscle-up",
+    "exercise": "Выход силы с резинкой",
+    "category": "Выход силы",
+    "still": "public/sport/rpg/band-muscle-up.webp",
+    "motion": "public/sport/rpg/band-muscle-up.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Выход силы с резинкой. С безопасной платформы установите надёжную резинку для помощи. Подтянитесь высоко и симметрично перейдите над гриф. Выпрямите руки и контролируемо спуститесь. Safety: Осваивайте с тренером/страховкой; проверяйте резинку.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Выход силы с резинкой. С безопасной платформы установите надёжную резинку для помощи. Подтянитесь высоко и симметрично перейдите над гриф. Выпрямите руки и контролируемо спуститесь. Safety: Осваивайте с тренером/страховкой; проверяйте резинку."
+  },
+  {
+    "id": "muscle-up",
+    "exercise": "Строгий выход силы",
+    "category": "Выход силы",
+    "still": "public/sport/rpg/muscle-up.webp",
+    "motion": "public/sport/rpg/muscle-up.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Строгий выход силы. Начните из контролируемого виса. Подтянитесь высоко без маха, симметрично перейдите над грифом. Выпрямите локти и контролируйте спуск. Safety: Без киппинга, поочерёдной переброски локтей и боли.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Строгий выход силы. Начните из контролируемого виса. Подтянитесь высоко без маха, симметрично перейдите над грифом. Выпрямите локти и контролируйте спуск. Safety: Без киппинга, поочерёдной переброски локтей и боли."
+  },
+  {
+    "id": "pike-hold",
+    "exercise": "Упор «угол» (pike hold)",
+    "category": "Стойка",
+    "still": "public/sport/rpg/pike-hold.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Упор «угол» (pike hold). Встаньте в высокий упор и поднимите таз. Ладони устойчивы, плечи активны, голова между рук. Дышите, затем плавно вернитесь. Safety: Начните с мягко согнутых коленей, запястья в комфортном диапазоне.",
+    "animationPrompt": null
+  },
+  {
+    "id": "wall-handstand",
+    "exercise": "Стойка на руках у стены",
+    "category": "Стойка",
+    "still": "public/sport/rpg/wall-handstand.webp",
+    "motion": "public/sport/rpg/wall-handstand.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Стойка на руках у стены. На свободном нескользком полу освоите вход с контролем и страховкой. Удерживайте прямые руки, плечи активны, корпус собран. Спуститесь заранее отработанным безопасным способом. Safety: Сначала научитесь безопасному выходу с тренером; не пробовать при боли.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Стойка на руках у стены. На свободном нескользком полу освоите вход с контролем и страховкой. Удерживайте прямые руки, плечи активны, корпус собран. Спуститесь заранее отработанным безопасным способом. Safety: Сначала научитесь безопасному выходу с тренером; не пробовать при боли."
+  },
+  {
+    "id": "handstand",
+    "exercise": "Свободная стойка на руках",
+    "category": "Стойка",
+    "still": "public/sport/rpg/handstand.webp",
+    "motion": "public/sport/rpg/handstand.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Свободная стойка на руках. На свободном пространстве возле тренера/страховки выйдите в стойку. Балансируйте ладонями, держите локти прямыми и корпус собранным. Контролируемо выйдите. Safety: Не пробуйте без отработанного безопасного выхода; не до отказа.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Свободная стойка на руках. На свободном пространстве возле тренера/страховки выйдите в стойку. Балансируйте ладонями, держите локти прямыми и корпус собранным. Контролируемо выйдите. Safety: Не пробуйте без отработанного безопасного выхода; не до отказа."
+  },
+  {
+    "id": "pike-pushup",
+    "exercise": "Отжимания уголком",
+    "category": "Стойка",
+    "still": "public/sport/rpg/pike-pushup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания уголком. Поднимите таз, ладони немного шире плеч. Сгибайте локти, опуская голову вперёд и вниз в комфортном диапазоне. Выпрямите руки и вернитесь в уголок. Safety: Регрессия перед вертикальным жимом; держите опору устойчивой.",
+    "animationPrompt": null
+  },
+  {
+    "id": "elevated-pike-pushup",
+    "exercise": "Отжимания уголком с ногами на опоре",
+    "category": "Стойка",
+    "still": "public/sport/rpg/elevated-pike-pushup.webp",
+    "motion": "public/sport/rpg/elevated-pike-pushup.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания уголком с ногами на опоре. Поместите ноги на низкую устойчивую опору. Поднимите таз, управляемо опустите голову к полу. Выжмите себя вверх. Safety: Без боли в запястьях/шее, постепенно увеличивайте угол.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Отжимания уголком с ногами на опоре. Поместите ноги на низкую устойчивую опору. Поднимите таз, управляемо опустите голову к полу. Выжмите себя вверх. Safety: Без боли в запястьях/шее, постепенно увеличивайте угол."
+  },
+  {
+    "id": "wall-hspu",
+    "exercise": "Отжимания в стойке у стены",
+    "category": "Стойка",
+    "still": "public/sport/rpg/wall-hspu.webp",
+    "motion": "public/sport/rpg/wall-hspu.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания в стойке у стены. С тренером/страховкой войдите в стойку у стены. Согните локти в доступном диапазоне без переноса веса на голову. Выжмите себя до прямых рук; контролируемый выход. Safety: Используйте безопасную регрессию и страховку, не делать до отказа.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Отжимания в стойке у стены. С тренером/страховкой войдите в стойку у стены. Согните локти в доступном диапазоне без переноса веса на голову. Выжмите себя до прямых рук; контролируемый выход. Safety: Используйте безопасную регрессию и страховку, не делать до отказа."
+  },
+  {
+    "id": "hspu",
+    "exercise": "Свободные отжимания в стойке",
+    "category": "Стойка",
+    "still": "public/sport/rpg/hspu.webp",
+    "motion": "public/sport/rpg/hspu.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Свободные отжимания в стойке. Войдите в устойчивую свободную стойку. Плавно согните локти, сохраняйте баланс, не опирайтесь головой. Выжмите себя обратно и безопасно выйдите. Safety: Экспертная цель; тренер и подготовка обязательны, не проверять на усталости.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Свободные отжимания в стойке. Войдите в устойчивую свободную стойку. Плавно согните локти, сохраняйте баланс, не опирайтесь головой. Выжмите себя обратно и безопасно выйдите. Safety: Экспертная цель; тренер и подготовка обязательны, не проверять на усталости."
+  },
+  {
+    "id": "squat",
+    "exercise": "Приседания до комфортной глубины",
+    "category": "Ноги",
+    "still": "public/sport/rpg/squat.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Приседания до комфортной глубины. Стопы на ширине плеч, колени следуют носкам. Отведите таз назад и слегка согните колени. Плавно выпрямитесь. Safety: При дискомфорте колена замените подъёмом со стула или мостиком.",
+    "animationPrompt": null
+  },
+  {
+    "id": "chair-squat",
+    "exercise": "Подъём со стула",
+    "category": "Ноги",
+    "still": "public/sport/rpg/chair-squat.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Подъём со стула. Сядьте на устойчивый стул. Наклонитесь немного вперёд, встаньте усилием ног. Сядьте медленно. Safety: Высота должна позволять движение без боли.",
+    "animationPrompt": null
+  },
+  {
+    "id": "bridge",
+    "exercise": "Ягодичный мостик",
+    "category": "Ноги",
+    "still": "public/sport/rpg/bridge.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Ягодичный мостик. Лягте на спину, колени согнуты. Поднимите таз до прямой линии бёдер и корпуса. Плавно опуститесь. Safety: Не переразгибайте поясницу.",
+    "animationPrompt": null
+  },
+  {
+    "id": "lunge",
+    "exercise": "Выпад назад",
+    "category": "Ноги",
+    "still": "public/sport/rpg/lunge.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Выпад назад. Встаньте прямо, шагните назад одной ногой. Согните колени до комфортной глубины. Вернитесь и смените ногу. Safety: При боли замените мостиком; не обязательное упражнение.",
+    "animationPrompt": null
+  },
+  {
+    "id": "dumbbell-press",
+    "exercise": "Жим гантелей на скамье",
+    "category": "Жим",
+    "still": "public/sport/rpg/dumbbell-press.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Жим гантелей на скамье. Проверьте устойчивость скамьи, лягте, стопы на полу. Поднимите лёгкие гантели над грудью; опускайте плавно, локти в комфортном положении. Выжмите вверх без рывка. Safety: Начните с лёгкого веса, не делайте до отказа; при боли остановитесь.",
+    "animationPrompt": null
+  },
+  {
+    "id": "dumbbell-rdl",
+    "exercise": "Румынская тяга с гантелями",
+    "category": "Ноги",
+    "still": "public/sport/rpg/dumbbell-rdl.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Румынская тяга с гантелями. Стопы устойчивы, гантели вдоль бёдер. Мягко согните колени и отведите таз назад, спина нейтральна. Вернитесь в вертикальное положение. Safety: Начните с малого веса, не углубляйте движение через боль.",
+    "animationPrompt": null
+  },
+  {
+    "id": "barbell-rdl",
+    "exercise": "Румынская тяга со штангой",
+    "category": "Ноги",
+    "still": "public/sport/rpg/barbell-rdl.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Румынская тяга со штангой. Начните со штангой подходящего веса и безопасной высоты. Отведите таз назад, держите гриф близко к ногам, спина нейтральна. Плавно выпрямите таз. Safety: Техника обязательна, предпочтительно с тренером; не повышайте вес через боль.",
+    "animationPrompt": null
+  },
+  {
+    "id": "row",
+    "exercise": "Тяга гантели одной рукой",
+    "category": "Тяга",
+    "still": "public/sport/rpg/row.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Тяга гантели одной рукой. Обопритесь свободной рукой на устойчивую скамью. Подтяните гантель к тазу. Медленно опустите, корпус не вращается. Safety: Выбирайте лёгкий вес.",
+    "animationPrompt": null
+  },
+  {
+    "id": "calf-raise",
+    "exercise": "Подъём на носки с опорой",
+    "category": "Ноги",
+    "still": "public/sport/rpg/calf-raise.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Подъём на носки с опорой. Держитесь за устойчивую опору. Медленно поднимитесь на носки. Опуститесь контролируемо. Safety: Не раскачивайтесь и держите комфортную амплитуду.",
+    "animationPrompt": null
+  },
+  {
+    "id": "wrist-rock",
+    "exercise": "Мобилизация запястий",
+    "category": "Разминка",
+    "still": "public/sport/rpg/wrist-rock.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Мобилизация запястий. Встаньте на четвереньки, ладони удобно развернуты. Плавно перенесите часть веса вперёд и назад. Вернитесь в нейтраль. Safety: Не давите через боль.",
+    "animationPrompt": null
+  },
+  {
+    "id": "shoulder-scap",
+    "exercise": "Круги плечами и лопатками",
+    "category": "Разминка",
+    "still": "public/sport/rpg/shoulder-scap.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Круги плечами и лопатками. Встаньте удобно, руки расслаблены. Выполните небольшие плавные круги плечами. Смените направление. Safety: Без резких движений и боли.",
+    "animationPrompt": null
+  },
+  {
+    "id": "cat-cow",
+    "exercise": "Кошка-корова",
+    "category": "Разминка",
+    "still": "public/sport/rpg/cat-cow.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Кошка-корова. Встаньте на четвереньки. Мягко округлите спину, затем прогните в комфортном диапазоне. Дышите с движением. Safety: Без чрезмерного прогиба.",
+    "animationPrompt": null
+  },
+  {
+    "id": "chest-stretch",
+    "exercise": "Растяжка грудных мышц у стены",
+    "category": "Растяжка",
+    "still": "public/sport/rpg/chest-stretch.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Растяжка грудных мышц у стены. Поставьте предплечье на стену на комфортной высоте. Слегка поверните корпус от руки до лёгкого натяжения. Смените сторону. Safety: Не пружиньте, не тяните через боль.",
+    "animationPrompt": null
+  },
+  {
+    "id": "lat-stretch",
+    "exercise": "Растяжка широчайших",
+    "category": "Растяжка",
+    "still": "public/sport/rpg/lat-stretch.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Растяжка широчайших. Руки на устойчивой опоре перед собой. Отведите таз назад, вытяните спину. Удерживайте лёгкое натяжение. Safety: Не проваливайте плечи и не задерживайте дыхание.",
+    "animationPrompt": null
+  },
+  {
+    "id": "hip-flexor-stretch",
+    "exercise": "Растяжка сгибателей бедра",
+    "category": "Растяжка",
+    "still": "public/sport/rpg/hip-flexor-stretch.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Растяжка сгибателей бедра. Встаньте в небольшой шаг с опорой для равновесия. Мягко подайте таз вперёд, не прогибая спину. Смените сторону. Safety: Выполняйте стоя, не опирайтесь на чувствительное колено.",
+    "animationPrompt": null
+  },
+  {
+    "id": "hamstring-stretch",
+    "exercise": "Растяжка задней поверхности бедра",
+    "category": "Растяжка",
+    "still": "public/sport/rpg/hamstring-stretch.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Растяжка задней поверхности бедра. Поставьте пятку вперёд на низкую опору. Слегка наклонитесь от таза с прямой спиной. Удерживайте и поменяйте сторону. Safety: Колено можно слегка согнуть; без боли.",
+    "animationPrompt": null
+  },
+  {
+    "id": "calf-stretch",
+    "exercise": "Растяжка икроножных мышц",
+    "category": "Растяжка",
+    "still": "public/sport/rpg/calf-stretch.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Растяжка икроножных мышц. Ладони на стене, одна нога позади. Мягко подайте корпус вперёд, пятка задней ноги на полу. Смените сторону. Safety: Только лёгкое натяжение.",
+    "animationPrompt": null
+  },
+  {
+    "id": "chin-tuck",
+    "exercise": "Мягкое втягивание подбородка",
+    "category": "Осанка",
+    "still": "public/sport/rpg/chin-tuck.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Мягкое втягивание подбородка. Сядьте удобно, смотрите прямо. Мягко сдвиньте голову назад как по горизонтальной линии. Вернитесь в нейтраль. Safety: Без сильного давления, запрокидывания или головокружения.",
+    "animationPrompt": null
+  },
+  {
+    "id": "thoracic-extension",
+    "exercise": "Разгибание грудного отдела на стуле",
+    "category": "Осанка",
+    "still": "public/sport/rpg/thoracic-extension.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Разгибание грудного отдела на стуле. Сядьте на устойчивый стул со спинкой. Мягко разогните верхнюю часть спины над спинкой, поддерживая голову руками. Вернитесь к нейтрали. Safety: Не прогибайте поясницу и не форсируйте шею.",
+    "animationPrompt": null
+  },
+  {
+    "id": "thoracic-rotation",
+    "exercise": "Повороты грудного отдела сидя",
+    "category": "Осанка",
+    "still": "public/sport/rpg/thoracic-rotation.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Повороты грудного отдела сидя. Сядьте на устойчивый стул, стопы на полу. Руки скрестите на груди и мягко поверните туловище. Вернитесь и смените сторону. Safety: Таз устойчив, диапазон комфортный.",
+    "animationPrompt": null
+  },
+  {
+    "id": "wall-pushup",
+    "exercise": "Отжимания от стены",
+    "category": "Осанка",
+    "still": "public/sport/rpg/wall-pushup.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Отжимания от стены. Встаньте перед стеной, ладони чуть шире плеч. Плавно согните локти, корпус ровный. Оттолкнитесь от стены. Safety: Держите стопы устойчиво, без боли.",
+    "animationPrompt": null
+  },
+  {
+    "id": "bird-dog",
+    "exercise": "Птица-собака",
+    "category": "Осанка",
+    "still": "public/sport/rpg/bird-dog.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Птица-собака. Встаньте на четвереньки на коврик. Медленно вытяните разноимённые руку и ногу, корпус не вращается. Вернитесь и смените сторону. Safety: При дискомфорте колена используйте стоящий вариант у опоры.",
+    "animationPrompt": null
+  },
+  {
+    "id": "walk-cardio",
+    "exercise": "Ходьба",
+    "category": "Кардио",
+    "still": "public/sport/rpg/walk-cardio.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Ходьба. Выберите ровную безопасную поверхность. Держите темп, при котором можете говорить фразами. Замедлитесь перед завершением. Safety: Увеличивайте длительность постепенно; при симптомах остановитесь.",
+    "animationPrompt": null
+  },
+  {
+    "id": "bike-cardio",
+    "exercise": "Велотренажёр",
+    "category": "Кардио",
+    "still": "public/sport/rpg/bike-cardio.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Велотренажёр. Настройте седло и лёгкое сопротивление. Крутите педали в спокойном устойчивом темпе. Снизьте темп перед завершением. Safety: Выбирайте сопротивление без дискомфорта в колене.",
+    "animationPrompt": null
+  },
+  {
+    "id": "low-impact-cardio",
+    "exercise": "Домашнее кардио без прыжков",
+    "category": "Кардио",
+    "still": "public/sport/rpg/low-impact-cardio.webp",
+    "motion": null,
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Домашнее кардио без прыжков. Чередуйте шаги на месте, шаги в стороны и лёгкие движения рук. Поддерживайте разговорный темп. Замедлите движения к концу. Safety: Не нужны глубокие приседания и прыжки.",
+    "animationPrompt": null
+  },
+  {
+    "id": "rope-cardio",
+    "exercise": "Скакалка (необязательный вариант)",
+    "category": "Кардио",
+    "still": "public/sport/rpg/rope-cardio.webp",
+    "motion": "public/sport/rpg/rope-cardio.gif",
+    "stillPrompt": "Same adult athletic male as the existing Winter Arc warmup character (reference public/sport/warmup/01-head-forward-back.webp): black fitted athletic top, black shorts, dark cool-blue gym background, accurate natural body proportions and equipment. Landscape 4:3, clear start and end positions side by side, whole body unobstructed, realistic instructional fitness illustration, no words, text, arrows or logos. Use camera angle showing grip and joint alignment; no extreme poses or impossible anatomy. Safety cue is part of prompt rather than text on image. Exercise: Скакалка (необязательный вариант). На нескользком покрытии начните с коротких спокойных интервалов. Низко и мягко приземляйтесь, вращайте кистями. Отдыхайте между интервалами. Safety: Только при отсутствии боли/отёка и если суставы переносят ударную нагрузку; иначе ходьба.",
+    "animationPrompt": "5–7 second instructional loop, same character and background as still; one slowly controlled full cycle or controlled entry, brief hold and safe return; no model morphing, camera movement, added motion or unsafe transitions. Exercise: Скакалка (необязательный вариант). На нескользком покрытии начните с коротких спокойных интервалов. Низко и мягко приземляйтесь, вращайте кистями. Отдыхайте между интервалами. Safety: Только при отсутствии боли/отёка и если суставы переносят ударную нагрузку; иначе ходьба."
+  }
+]
