@@ -1,0 +1,37 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+const base=process.env.BASE||'http://127.0.0.1:4192/bnb/';
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+for(const width of [390,1440]){
+ const ctx=await browser.newContext({viewport:{width,height:850},isMobile:width===390,hasTouch:width===390});
+ const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
+ await page.route('https://www.youtube-nocookie.com/embed/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<html>test iframe</html>'}));
+ await page.goto(base+'#/sport');await page.getByRole('button',{name:'Утро',exact:true}).click();
+ assert.equal(await page.locator('iframe').count(),0);
+ await page.locator('.routine-action').getByRole('button',{name:'Демонстрация · оригинал'}).click();
+ assert.ok((await page.locator('iframe').getAttribute('src')).includes('start=240&end=260&autoplay=0&mute=1'));
+ await page.locator('.routine-action').getByRole('button',{name:'Скрыть демонстрацию'}).click();
+ assert.equal(await page.locator('iframe').count(),0);
+ await page.locator('.routine-option').filter({hasText:'Mathew Wright'}).click();
+ assert.equal(await page.locator('.routine-move').count(),2);
+ await page.getByText('Точные подходы и повторения автора не указаны.',{exact:false}).waitFor();
+ assert.equal(await page.getByRole('link',{name:'Mathew Wright · оригинальный Reel ↗'}).getAttribute('href'),'https://www.instagram.com/reel/Da_gyp7R0uI/');
+ await page.getByRole('button',{name:'2 круга · по переносимости'}).click();await page.getByRole('button',{name:'Начать',exact:true}).click();await page.getByRole('button',{name:'Пауза',exact:true}).click();await page.getByRole('button',{name:'Сбросить',exact:true}).click();
+ await page.locator('.routine-option').filter({hasText:'Lucas Elliott'}).click();
+ assert.equal(await page.locator('.routine-move').count(),5);
+ await page.getByText('10 повторений, 2–3 подхода',{exact:false}).waitFor();
+ assert.equal(await page.getByRole('link',{name:'Lucas Elliott · оригинальный Reel ↗'}).getAttribute('href'),'https://www.instagram.com/reel/DepVsBPxOns/');
+ await page.locator('.routine-move').first().locator('summary').click();await page.locator('.routine-detail').first().getByText('5–8 плавных повторений; при дискомфорте уменьшите глубину или пропустите.',{exact:true}).waitFor();
+ assert.ok(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)));
+ await page.getByRole('button',{name:'Режим дня',exact:true}).click();await page.getByRole('button',{name:'Изменить этот день'}).click();
+ const edit=page.locator('.routine-planner section').filter({has:page.getByRole('button',{name:'Сохранить план'})});
+ await edit.getByLabel('Morning Mobility · Lucas Elliott',{exact:false}).check();
+ await page.getByRole('button',{name:'Сохранить план'}).click();
+ await page.locator('.routine-quest').filter({hasText:'Morning Mobility · Lucas Elliott'}).locator('summary').click();
+ await page.locator('.routine-quest').filter({hasText:'Morning Mobility · Lucas Elliott'}).locator('input[type=checkbox]').first().check();
+ await page.locator('.routine-history').filter({hasText:'Morning Mobility · Lucas Elliott'}).waitFor();
+ await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{timeout:25000});await ctx.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Режим дня',exact:true}).click();await page.locator('.routine-history').filter({hasText:'Morning Mobility · Lucas Elliott'}).waitFor();
+ await page.getByRole('button',{name:'Утро',exact:true}).click();await page.locator('.routine-action').getByRole('button',{name:'Демонстрация · оригинал'}).click();await page.getByText('Нет сети. Упражнение, текст и таймер доступны офлайн.').waitFor();assert.equal(await page.locator('iframe').count(),0);
+ assert.deepEqual(errors,[]);assert.ok(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)));await ctx.close();console.log(width+'px: source-linked routines, intervals, date planner, opt-in clip and offline fallback/history passed');
+}
+await browser.close();
