@@ -68,3 +68,40 @@ body .goal-soft-button,body .goal-icon-button{background:#26221c;border-color:#6
 body .wa-tile,body .wa-day,body .sport-ex{background:#211e19;border-color:#51483b}
 body .wa-day.wa-active{background:#ff6900;color:#17110c;border-color:#ff6900}
 body .rpg-overview-entry h2{color:#f5edda}
+
+/* Interaction colors are unified, independent of data and rank colors. */
+:root{--action-accent:#ff6900;--action-ink:#17110c;--action-soft:#ff9d55;--action-hover:#ff8533}
+body :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--action-soft);outline-offset:3px}
+body .wa-primary,body .sport-shell .wa-primary,body .sport-shell .sport-nav .sport-selected,body .wa-day.wa-active,body .sport-shell .wa-day.wa-active,body .season-panel .season-primary,body .season-panel button[aria-pressed=true],body .season-tabs button[aria-pressed=true],body .rpg-shell .rpg-nav .rpg-nav-active,body .rpg-shell .rpg-week-day.active,body .rank-filters button.is-active,body .rank-preview-overlay .rank-preview .wa-primary,body .goal-add-button,body button[class~="bg-sky-500"],body button[class~="bg-sky-500/90"],body button[class~="bg-emerald-400"],body button[class~="bg-violet-500/20"],body button[class~="bg-sky-500/20"],body button[role="radio"][aria-checked="true"]{background:var(--action-accent)!important;color:var(--action-ink)!important;border-color:var(--action-accent)!important;box-shadow:none!important}
+body .wa-primary:not(:disabled):hover,body .sport-shell .wa-primary:not(:disabled):hover,body .season-panel .season-primary:not(:disabled):hover,body .goal-add-button:not(:disabled):hover,body button[class~="bg-sky-500"]:not(:disabled):hover,body button[class~="bg-sky-500/90"]:not(:disabled):hover,body button[class~="bg-emerald-400"]:not(:disabled):hover,body button[class~="bg-violet-500/20"]:not(:disabled):hover{background:var(--action-hover)!important;border-color:var(--action-hover)!important;color:var(--action-ink)!important}
+body .rpg-week-day.active small{color:var(--action-ink)!important}
+body .wa-button:not(.wa-primary):hover,body .sport-shell .wa-button:not(.wa-primary):hover,body .goal-soft-button:hover,body .goal-icon-button:hover,body .rank-preview-overlay .rank-preview .wa-button:not(.wa-primary):hover{background:#30251c;color:var(--action-soft);border-color:var(--action-soft)}
+body .rpg-shell .rpg-equipment .rpg-equipped,body .rpg-shell .rpg-categories .is-current,body .goals-shell .goal-type-choice button[aria-pressed=true],body .routine-option.selected,body .goal-project.goal-selected,body button[class~="ring-sky-400/60"]{background:#362419!important;color:var(--action-soft)!important;border-color:var(--action-accent)!important;box-shadow:inset 0 0 0 1px var(--action-accent)!important}
+body .goal-project:hover,body .goal-project:focus-visible{border-color:var(--action-accent)}
+body .goal-type-choice button[aria-pressed=true] strong{color:var(--action-soft)}
+body .goal-editor input:focus,body .goal-editor textarea:focus,body .goal-editor select:focus{border-color:var(--action-accent)}
+body .rpg-shell .rpg-ex-card>svg,body .rpg-shell .rpg-video-card a,body .rpg-shell .rpg-play,body .rpg-shell .rpg-detail .rpg-source,body .rpg-shell .rpg-safety a,body .routine-sources a,body .routine-option span,body .routine-move summary>span,body .routine-quest summary span,body .sport-shell .sport-ex small,body .wa-link,body button[class~="text-sky-300"],body a[class~="text-sky-300"],body a[class~="text-sky-400"]{color:var(--action-soft)!important}
+body .rpg-play{background:#362419;border-color:#93522c}
+body .rpg-shell .rpg-equipment input,body .rpg-shell .rpg-check input,body .routine-confirm input,body .routine-checkbox input,body input[type="checkbox"],body input[type="radio"],body input[type="range"]{accent-color:var(--action-accent)}
+body .routine-option{background:linear-gradient(150deg,#28211b,#171511);border-color:#65594a;color:#f5edda}
+body .routine-timer{background:radial-gradient(ellipse at top,#3c2618,#171511 60%)!important}
+body .routine-timer-top{color:var(--action-soft)}
+body .routine-clock{color:#ffd4b3;text-shadow:0 0 25px #ff690044}
+body .routine-progress i{background:linear-gradient(90deg,#b94c00,#ff6900)}
+body .routine-confirm,body .routine-move,body .routine-quest,body .routine-history{background:#211e19;border-color:#65594a;color:#f5edda}
+body .sport-shell .rpg-equipment label,body .sport-shell .rpg-categories button,body .rank-filters button,body .goal-type-choice button{background:#242019;border-color:#65594a;color:#f5edda}
+body .rpg-shell .rpg-ex-card,body .rpg-shell .rpg-mini,body .rpg-shell .rpg-track{background:#211e19;border-color:#65594a}
+body .rpg-shell .rpg-ex-card:hover,body .rpg-shell .rpg-mini:hover{border-color:var(--action-soft)}
+body .rank-preview-overlay .rank-preview .wa-button:not(.wa-primary){background:#26221c;border-color:#65594a;color:#f5edda}
+body .season-quest.done{border-color:#84946e}
+body .season-quest.done .season-quest-copy>small{color:#a1cd84}
+body .goal-delete-button{background:#ef4444;border-color:#ef4444;color:white}
+body nav a[aria-current="page"],body nav a[aria-current="page"] svg{color:var(--action-soft)!important}
+body header nav a[aria-current="page"]{background:#362419!important}
+body button[class~="bg-emerald-400/10"]{background:#362419;color:var(--action-soft);border-color:#93522c}
+body button[class~="bg-emerald-400/10"]:hover{background:#4a2e1d}
+body button[class~="bg-amber-400/20"]{color:var(--action-soft);background:#362419;border-color:#93522c;--tw-ring-color:#93522c}
+body button[class~="bg-sky-400/15"]{color:var(--action-soft);background:#362419}
+body button[class~="bg-sky-500/20"]{--tw-ring-color:#ff6900}
+body .rpg-shell .rpg-media-placeholder{background:linear-gradient(145deg,#211e19,#30251c);border-color:#65594a}
+

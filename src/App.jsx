@@ -138,7 +138,7 @@ export default function App() {
           </a>
           <nav className="hidden md:flex items-center gap-1 ml-4 overflow-x-auto no-scrollbar">
             {tabs.map((t) => (
-              <a key={t.id} href={`#/${t.id}`}
+              <a key={t.id} href={`#/${t.id}`} aria-current={tab===t.id?"page":undefined}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition whitespace-nowrap ${tab === t.id ? 'bg-white/[.08] text-white' : 'text-slate-400 hover:text-slate-100 hover:bg-white/[.04]'}`}>
                 <t.icon size={16} className={tab === t.id ? 'text-sky-400' : ''} />{t.label}
               </a>
@@ -173,7 +173,7 @@ export default function App() {
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0a101d]/90 backdrop-blur-xl border-t border-white/[.08] pb-[env(safe-area-inset-bottom)]">
         <div className="grid" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
           {tabs.map((t) => (
-            <a key={t.id} href={`#/${t.id}`} className={`flex flex-col items-center gap-0.5 py-2 px-0.5 text-[9px] leading-none min-w-0 ${tab === t.id ? 'text-sky-300' : 'text-slate-500'}`}>
+            <a key={t.id} href={`#/${t.id}`} aria-current={tab===t.id?"page":undefined} className={`flex flex-col items-center gap-0.5 py-2 px-0.5 text-[9px] leading-none min-w-0 ${tab === t.id ? 'text-sky-300' : 'text-slate-500'}`}>
               <t.icon size={18} />
               <span className="truncate max-w-full">{t.label}</span>
             </a>
