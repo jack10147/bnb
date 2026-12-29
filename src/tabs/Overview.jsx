@@ -2,6 +2,7 @@ import React from 'react';
 import { AreaChart, Area, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, BarChart, Bar as RBar, ReferenceLine, Cell } from 'recharts';
 import { Scale, Flame, ListChecks, Trophy, CheckCircle2, Circle, Snowflake, Utensils, TrendingDown, Goal, CalendarDays, Wallet } from 'lucide-react';
 import {KEYS,useLocal} from '../personal.js';
+import RankEmblem from '../components/RankEmblem.jsx';
 import {progression,profileFrom,consistency} from '../rpg.js';
 import { Card, CardTitle, Ring, Bar, Delta, ChartTooltip, Empty } from '../components/ui.jsx';
 import MonthCalendar from '../components/MonthCalendar.jsx';
@@ -99,7 +100,7 @@ export default function Overview({ data, model, onToggleHabit }) {
       </Card>
 
       <a href="#/sport" aria-label="Открыть фитнес RPG" className="block rpg-overview-entry">
-        <div className="rpg-overview-level"><Trophy size={24}/><b>{fit.level}</b><small>УРОВЕНЬ / 100</small></div>
+        <div className="rpg-overview-level rank-overview-icon"><RankEmblem level={fit.level} decorative/><small>УРОВЕНЬ / 100</small></div>
         <div className="min-w-0"><small>WINTER ARC / CALISTHENICS</small><h2>{fit.phase.name} · ступень {fit.phase.tier}/10</h2><p>{profileFrom(rpg)?`${fit.complete} из 99 рубежей · ${fitXp.xp} XP регулярности`:'Настройте личные цели и начните путь калистеники'}</p><div className="rpg-bar mt-2"><span style={{width:fit.complete/99*100+'%'}}/></div></div><span className="rpg-overview-arrow">→</span>
       </a>
       {/* KPI */}
