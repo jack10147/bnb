@@ -45,7 +45,20 @@ const morningNew=[
  m('morning-standing-spinal-flex','Мягкое сгибание и разгибание стоя','Встаньте устойчиво, ладони на бёдрах.|Слегка округлите грудной отдел, затем вернитесь в нейтраль.|Не пытайтесь глубоко скручиваться или прогибаться.','Без рывка, боль не нужна.'),
  m('morning-supine-twist','Мягкий поворот корпуса лёжа','Лягте на спину, согните колени в удобном положении.|Немного отклоните обе ноги в одну сторону при спокойном дыхании.|Вернитесь и смените сторону.','Не давите руками на колено, только комфортный диапазон.'),
 ];
-export const ROUTINE_NEW_MEDIA=[...thenx,...originalReference,...boxing,...morningNew];
+// Only visually confirmed source motions; timing and safe variations are ours.
+const mobility=(id,name,steps,tip,sourceName)=>({...m(id,name,steps,tip,sourceName),category:'Мобильность · адаптация'});
+const wrightMoves=[
+ mobility('wright-band-side-step','Боковые шаги с мини-бэндом (или без)','Встаньте с мягкими коленями, стопы на ширине таза.|Если есть подходящая мини-резинка, разместите её выше колен.|Сделайте несколько коротких шагов в сторону, затем вернитесь.','5–8 шагов в каждую сторону; без глубокого приседа, рывков и боли. Резинка необязательна.','Боковые шаги с мини-бэндом · @trainwithwright'),
+ mobility('wright-supported-lateral-lunge','Боковой выпад с опорой, без веса','Встаньте перед устойчивой опорой, стопы немного шире таза.|Слегка перенесите таз на одну ногу и мягко согните её, вторую оставьте прямее.|Вернитесь в центр и смените сторону.','4–6 на сторону в доступной амплитуде. Без веса на старте; при боли просто сделайте боковой шаг.','Боковой выпад с отягощением · @trainwithwright'),
+];
+const elliottMoves=[
+ mobility('elliott-supported-squat','Неглубокий присед с опорой','Встаньте, держась за закреплённую опору, стопы устойчивы.|Мягко отведите таз назад и согните колени до комфортной глубины.|Плавно выпрямитесь; не обязательно садиться низко.','5–8 плавных повторений; при дискомфорте уменьшите глубину или пропустите.','Глубокий присед · около 0:00'),
+ mobility('elliott-seated-rotation','Поворот грудной клетки сидя','Сядьте на устойчивую скамью, стопы на полу, руки скрещены на груди.|Мягко поверните грудной отдел в одну сторону.|Вернитесь в центр и смените сторону.','5–8 на сторону. Не давите на согнутое колено и не тяните через боль.','Ротация сидя с одной согнутой ногой · около 0:07'),
+ mobility('elliott-standing-hip-flexor','Растяжка передней части бедра стоя','Возьмитесь за устойчивую опору, сделайте небольшой шаг назад.|Слегка подайте таз вперёд без прогиба поясницы.|Вернитесь и смените сторону.','Без опоры на болезненное колено; удерживайте 10–30 сек на сторону без боли.','Выпад с опорой на одно колено · около 0:15'),
+ mobility('elliott-seated-thoracic-flex','Мягкое сгибание грудного отдела сидя','Сядьте на устойчивый стул, руки скрестите на груди или держите пальцы у затылка без тяги.|Слегка округлите верх спины.|Вернитесь в нейтральное положение.','5–8 плавных повторений, не тяните голову и не прогибайтесь через боль.','Сидя на коленях с руками за головой, сгибание грудного отдела · около 0:36'),
+ mobility('elliott-neck-side','Боковой наклон головы без тяги','Сядьте или встаньте ровно, руки расслаблены.|Слегка наклоните голову к одному плечу, не поднимайте плечо.|Вернитесь и повторите на другую сторону.','3–5 мягких повторений на сторону, без давления руками, головокружения и боли.','Боковой наклон шеи с рукой · около 0:42'),
+];
+export const ROUTINE_NEW_MEDIA=[...thenx,...originalReference,...boxing,...morningNew,...wrightMoves,...elliottMoves];
 const warmup=(id,name,steps,tip,image)=>({id,name,steps:steps.split('|'),tip,category:'Разминка',image});
 const extraExisting=[
  warmup('routine-neck','Мягкие наклоны головы','Сядьте или встаньте удобно.|Небольшой наклон головы вперёд и возврат.|Двигайтесь медленно.','Не давите руками, без запрокидывания и головокружения.','sport/warmup/01-head-forward-back.webp'),
@@ -64,12 +77,43 @@ export const ROUTINES=[
  program('morning-back','morning','Спина и осанка','10 минут · мягкая мобильность','Чередуйте с вариантом для ног. После сидячей работы делайте короткие перерывы; не удерживайте «идеальную» позу насильно. При стойких симптомах нужна очная оценка.', ['walk-cardio','chin-tuck','thoracic-extension','thoracic-rotation','cat-cow','bird-dog','chest-stretch','lat-stretch'],[{label:'NHS · верхний отдел спины',url:'https://roh.nhs.uk/news-events/3-tips-for-upper-back-pain'}],'standard'),
  program('morning-legs','morning','Ноги и тазобедренная мобильность','10 минут · без тяжёлых приседаний','Мягкая ходьба, комфортный диапазон и растяжка без пружинений. При боли, отёке или нестабильности колена остановитесь; не сидите на больном колене.', ['walk-cardio','calf-raise','bridge','chair-squat','hip-flexor-stretch','hamstring-stretch','calf-stretch'],[],'standard'),
  program('posture-break','morning','Осанка в рабочий день','8 минут · перерыв от сидения','Небольшая смена положения и лёгкая мобильность, без структурных обещаний.', ['chin-tuck','thoracic-extension','thoracic-rotation','chest-stretch','wall-pushup','bird-dog'],[{label:'OSHA · перерывы при работе за ПК',url:'https://www.osha.gov/etools/computer-workstations/work-process'}],'standard'),
+ program('wright-lateral-mobility','morning','Боковые движения · Mathew Wright','2 движения · резинка необязательна','В ролике @trainwithwright подтверждены боковые шаги с мини-бэндом и боковой выпад с весом. Точные подходы и повторения автора не указаны. Наш вариант: 1–2 лёгких круга, без веса и без глубокой амплитуды. Это дополнительный комплекс для ног, не обязательная ежедневная зарядка; выбирайте по восстановлению.',wrightMoves.map(x=>x.id),[{label:'Mathew Wright · оригинальный Reel',url:'https://www.instagram.com/reel/Da_gyp7R0uI/'}],'one'),
+ program('elliott-morning-mobility','morning','Morning Mobility · Lucas Elliott','5 подтверждённых движений · мягкая версия','В начале ролика @lucasell_ указано Morning Mobility: 10 повторений, 2–3 подхода каждого упражнения. Из кадров подтверждены пять движений; ещё три фрагмента с упорами и ротацией не распознаны полностью, поэтому здесь их нет. Это наша безопасная адаптация, не полный повтор видео: 1–2 лёгких круга, 5–8 комфортных повторений, растяжка 10–30 сек на сторону.',elliottMoves.map(x=>x.id),[{label:'Lucas Elliott · оригинальный Reel',url:'https://www.instagram.com/reel/DepVsBPxOns/'}],'one'),
 ];
+// Official video's verified verbal cue timestamps. The clips are source
+// references rather than our movement variations; unclear movement omitted.
+const olefDemonstrations={
+ 'morning-standing-spinal-flex':{start:240,end:260,label:'Сгибание позвоночника'},
+ 'thoracic-rotation':{start:355,end:375,label:'Ротация в глубоком приседе'},
+ 'cat-cow':{start:460,end:480,label:'Обратный верблюд'},
+ 'cardio-step-jacks':{start:602,end:622,label:'Jumping jack'},
+ 'wall-pushup':{start:652,end:672,label:'Отжимание «лодочкой»'},
+ 'cardio-bicycles':{start:745,end:765,label:'Велосипед'},
+ 'chair-squat':{start:800,end:820,label:'Подъём с колен'},
+ 'hip-flexor-stretch':{start:905,end:925,label:'Растяжка переднего бедра'},
+ 'hamstring-stretch':{start:1085,end:1105,label:'Растяжка задней части бедра'},
+ 'morning-supine-twist':{start:1190,end:1210,label:'L-stretch лёжа'},
+};
+export function sourceDemo(routineId,moveId){
+ const clip=routineId==='olefirenko-morning'&&olefDemonstrations[moveId];
+ return clip?{...clip,embedUrl:'https://www.youtube-nocookie.com/embed/XEp0DujLDNE?start='+clip.start+'&end='+clip.end+'&autoplay=0&mute=1&rel=0',sourceUrl:'https://youtu.be/XEp0DujLDNE?t='+clip.start}:null;
+}
 export const ROUTINE_BY_ID=Object.fromEntries(ROUTINES.map(r=>[r.id,r]));
-export function modesFor(program){return program.id==='olefirenko-morning'?[['one','1 круг · лёгкий'],['two','2 круга · по переносимости']]:program.id==='thenx-cardio'?[['gentle','Щадящий · 20 / 40 сек'],['moderate','Умеренный · 30 / 30 сек'],['pace','45 / 15 сек · только по переносимости']]:program.id==='shadow-cardio'?[['short','Короткий · 3 раунда, 12 мин'],['full','Полный · 6 раундов, 22:45']]:[['standard','Стандартный темп']]}
+export function modesFor(program){return ['wright-lateral-mobility','elliott-morning-mobility','olefirenko-morning'].includes(program.id)?[['one','1 круг · лёгкий'],['two','2 круга · по переносимости']]:program.id==='thenx-cardio'?[['gentle','Щадящий · 20 / 40 сек'],['moderate','Умеренный · 30 / 30 сек'],['pace','45 / 15 сек · только по переносимости']]:program.id==='shadow-cardio'?[['short','Короткий · 3 раунда, 12 мин'],['full','Полный · 6 раундов, 22:45']]:[['standard','Стандартный темп']]}
 export function durationFmt(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 const segment=(id,moveId,seconds,phase,label,extra={})=>({id,moveId,seconds,phase,label,...extra});
 export function routineSegments(routine,mode=routine.defaultMode){
+ if(['wright-lateral-mobility','elliott-morning-mobility'].includes(routine.id)){
+  const out=[],rounds=mode==='two'?2:1;
+  for(let n=0;n<rounds;n++){
+   if(n)out.push(segment('mobility-between',null,45,'rest','Отдых перед вторым кругом'));
+   routine.moveIds.forEach((id,i)=>{
+    out.push(segment('mobility-'+n+'-'+i,id,routine.id==='wright-lateral-mobility'?45:60,'mobility',MOVES[id].name,{note:MOVES[id].tip+' Остановитесь раньше, если закончили подход.'}));
+    if(i<routine.moveIds.length-1)out.push(segment('mobility-reset-'+n+'-'+i,null,15,'rest','Пауза и подготовка'));
+   });
+  }
+  return out;
+ }
  if(routine.id==='olefirenko-morning'){
   const out=olefMoves.slice(0,3).map((id,i)=>segment('mobilize-'+i,id,60,'mobility',MOVES[id].name,{note:'До 5 мягких повторений, затем отдых.'}));
   const rounds=mode==='two'?2:1;
