@@ -6,6 +6,8 @@ import MonthCalendar from '../components/MonthCalendar.jsx';
 import Warmup from '../components/Warmup.jsx';
 import {WorkoutLog,ExerciseLibrary} from '../components/WorkoutLog.jsx';
 import Cardio from '../components/Cardio.jsx';
+import RoutinePrograms from '../components/RoutinePrograms.jsx';
+import RoutinePlanner from '../components/RoutinePlanner.jsx';
 import Rpg from '../components/Rpg.jsx';
 import TrainingPlan from '../components/TrainingPlan.jsx';
 import Timers from '../components/Timers.jsx';
@@ -18,7 +20,8 @@ export default function Sport({ data, model }) {
   const [exId, setExId] = useState(exercises[0]?.id);
   const [view, setView] = useState('rpg');
   const [plannedDate,setPlannedDate]=useState(null);
-  const navigate=(name,date=null)=>{setPlannedDate(date);setView(name)};
+  const [plannedRoutine,setPlannedRoutine]=useState(null);
+  const navigate=(name,date=null,id=null)=>{setPlannedDate(date);setPlannedRoutine(id);setView(name)};
   useEffect(()=>{const f=()=>{if(location.hash.startsWith('#/sport?setup='))setView('rpg')};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);
   const warmup = data.sport?.warmup || [];
   const dates = model.allDates.filter((d) => d <= model.today);
@@ -37,9 +40,9 @@ export default function Sport({ data, model }) {
     <div className="sport-shell">
       <SectionHeader title="Спорт" subtitle={view==='rpg'?'Калистеника · путь к уровню 100':view === 'warmup' ? 'Разминка перед тренировкой' : view === 'plan' ? 'Программы и недельный план' : 'Тренировки, рекорды и вес'}
         right={null} />
-      <nav className="sport-nav">{[['rpg','RPG · Калистеника'],['plan','Мои программы'],['library','Упражнения'],['log','Записать тренировку'],['cardio','Кардио'],['stats','Статистика'],['warmup','Разминка']].map(([id,label])=><button key={id} className={view===id?'sport-selected':''} onClick={()=>navigate(id)}>{label}</button>)}</nav>
+      <nav className="sport-nav">{[['rpg','RPG · Калистеника'],['plan','Мои программы'],['library','Упражнения'],['log','Записать тренировку'],['cardio','Кардио'],['morning','Утро'],['planner','Режим дня'],['stats','Статистика'],['warmup','Разминка']].map(([id,label])=><button key={id} className={view===id?'sport-selected':''} onClick={()=>navigate(id)}>{label}</button>)}</nav>
       {view === 'stats'||view==='warmup' ? <Timers /> : null}
-      {view==='rpg' ? <Rpg data={data} model={model} onNavigate={navigate}/> : view === 'library' ? <ExerciseLibrary data={data}/> : view==='log' ? <WorkoutLog data={data} model={model} plannedDate={plannedDate}/> : view==='cardio' ? <Cardio data={data} model={model}/> : view === 'plan' ? <><TrainingPlan data={data} model={model} /><details className="card mt-4"><summary className="cursor-pointer font-semibold">Таймеры тренировки</summary><div className="mt-4"><Timers /></div></details></> : view === 'warmup' ? <Warmup items={warmup} /> : <>
+      {view==='rpg' ? <Rpg data={data} model={model} onNavigate={navigate}/> : view === 'library' ? <ExerciseLibrary data={data}/> : view==='log' ? <WorkoutLog data={data} model={model} plannedDate={plannedDate}/> : view==='cardio' ? <Cardio data={data} model={model} initialRoutine={plannedRoutine} plannedDate={plannedDate}/> : view==='morning'? <RoutinePrograms category="morning" model={model} initialRoutine={plannedRoutine} plannedDate={plannedDate}/> : view==='planner'?<RoutinePlanner model={model} onRun={(r,date)=>navigate(r.category,date,r.id)}/>: view === 'plan' ? <><TrainingPlan data={data} model={model} /><details className="card mt-4"><summary className="cursor-pointer font-semibold">Таймеры тренировки</summary><div className="mt-4"><Timers /></div></details></> : view === 'warmup' ? <Warmup items={warmup} /> : <>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4">
         <Stat label="Тренировок" value={workouts.length} sub={`за ${dates.length} дн.`} icon={Dumbbell} accent="text-sky-400" />
         <Stat label="Время в зале" value={fmtNum(totalMin / 60, 1)} unit="ч" sub={`≈ ${Math.round(totalMin / (workouts.length || 1))} мин за тренировку`} icon={Timer} accent="text-sky-400" />
