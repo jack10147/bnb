@@ -1,0 +1,12 @@
+.sport-hub-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px;padding:5px;border:1px solid #65594a;background:#1b1a17;border-radius:9px}
+.sport-hub-tabs button{min-width:0;min-height:46px;padding:7px 4px;border:1px solid #65594a;background:#26221c;color:#f5edda;font-weight:750;font-size:clamp(11px,2.8vw,15px);border-radius:5px;text-align:center;overflow-wrap:anywhere}
+.sport-hub-tabs button.sport-hub-active{background:#ff6900;color:#17110c;border-color:#ff6900}
+.sport-hub-section{display:grid;gap:12px}.sport-hub-section>small,.sport-hub-heading small{color:#ff9d55;font-size:11px;font-weight:800;letter-spacing:.08em}.sport-hub-section h2{font-size:clamp(22px,4vw,32px);font-weight:850;line-height:1.2;color:#f5edda}
+.sport-hub-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sport-hub-list,.sport-hub-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px}
+.sport-hub-progress{margin-bottom:12px}.sport-hub-tile,.sport-hub-plan-list button{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;padding:12px;min-height:62px;border:1px solid #65594a;background:#26221c;color:#f5edda;border-radius:8px}
+.sport-hub-tile:hover,.sport-hub-plan-list button:hover,.sport-hub-tile[aria-pressed=true]{border-color:#ff6900;background:#362419}
+.sport-hub-tile svg{flex-shrink:0;color:#ff9d55}.sport-hub-tile>div{flex:1;min-width:0}.sport-hub-tile b,.sport-hub-plan-list b{display:block;font-size:14px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}.sport-hub-tile small,.sport-hub-plan-list small{font-size:11px;color:#b9ae9d;line-height:1.35;display:block;margin-top:2px}.sport-hub-plan{display:flex;align-items:center;gap:8px;color:#f5edda;font-size:13px}.sport-hub-plan svg,.sport-hub-plan-list svg{color:#ff9d55;flex-shrink:0}.sport-hub-plan-list{display:grid;gap:5px}.sport-hub-plan-list button{justify-content:space-between}.sport-hub-back{margin-bottom:10px;text-align:left}.sport-hub-history-summary{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+@media(max-width:420px){.sport-hub-tabs{gap:3px;padding:3px}.sport-hub-tabs button{font-size:11px;padding:6px 2px}.sport-hub-list,.sport-hub-progress{grid-template-columns:1fr}.sport-hub-list .sport-hub-tile{min-height:56px}}
+body .season-quest .season-workout-link{background:#ff6900!important;color:#17110c!important;border-color:#ff6900!important;font-weight:850}
+#manual-workout{scroll-margin-top:120px}

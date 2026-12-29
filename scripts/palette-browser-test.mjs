@@ -24,16 +24,15 @@ for(const width of [390,1440]){
   assert.ok(await page.locator('main').innerText(),tab+' content');
   const nav=page.locator('nav a[aria-current=page]:visible');assert.equal(await nav.count(),1);assert.equal(await nav.getAttribute('href'),'#/'+tab);
   await paints(tab);
-  if(tab==='overview') {await orangeButton(page.getByRole('button',{name:'Начать тренировку'}));await page.getByRole('button',{name:'Аналитика',exact:true}).click();await orangeButton(page.getByRole('button',{name:'Аналитика',exact:true}));await paints('analytics');}
+  if(tab==='overview') {await orangeButton(page.getByRole('link',{name:'Начать тренировку →'}));await page.getByRole('button',{name:'Аналитика',exact:true}).click();await orangeButton(page.getByRole('button',{name:'Аналитика',exact:true}));await paints('analytics');}
   if(tab==='goals'){await orangeButton(page.getByRole('button',{name:'Новая цель'}));await page.getByRole('button',{name:'Новая цель'}).click();await paints('goal editor');await page.getByRole('button',{name:'Отмена',exact:true}).click();}
   if(tab==='sport'){
-   await orangeButton(page.locator('.sport-selected'));await orangeButton(page.locator('.rpg-nav-active'));
+   await orangeButton(page.locator('.sport-hub-active'));await page.evaluate(()=>location.hash='#/sport?view=rpg');await orangeButton(page.locator('.rpg-nav-active'));
    for(const sub of ['Пути','Эмблемы','Неделя','Рекорды','Движения','Видео','Награды']){
     await page.getByRole('button',{name:sub,exact:true}).click();await orangeButton(page.locator('.rpg-nav-active'));await paints('RPG '+sub);
    }
-   for(const sub of ['Кардио','Утро','Режим дня','Мои программы','Упражнения','Записать тренировку','Статистика','Разминка']){
-    const btn=page.locator('.sport-nav button').filter({hasText:sub});if(!await btn.count())continue;
-    await btn.click();await orangeButton(page.locator('.sport-selected'));await paints('sport '+sub);
+   for(const sub of ['cardio','morning','planner','plan','library','log','stats','warmup','programs']){
+    await page.evaluate(v=>location.hash='#/sport?view='+v,sub);await page.waitForTimeout(150);await orangeButton(page.locator('.sport-hub-active'));await paints('sport '+sub);
    }
   }
   await page.screenshot({path:'/tmp/palette-'+tab+'-'+width+'.png'});

@@ -22,7 +22,7 @@ import { useAppUpdate, RefreshButton, UpdateBanner, UpdateToast } from './offlin
 import { readCachedData, fetchFreshData } from './appData.js';
 
 const TABS = [
-  { id: 'overview', label: 'Обзор', icon: LayoutDashboard, C: Overview },
+  { id: 'overview', label: 'Сегодня', icon: LayoutDashboard, C: Overview },
   { id: 'finance', label: 'Финансы', icon: Wallet, C: Finance },
   { id: 'nutrition', label: 'Питание', icon: Apple, C: Nutrition },
   { id: 'habits', label: 'Привычки', icon: Flame, C: Habits },
