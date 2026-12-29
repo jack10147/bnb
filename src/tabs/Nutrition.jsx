@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { ComposedChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Cell, PieChart, Pie } from 'recharts';
 import { Flame, Beef, Droplet, Wheat, Utensils, ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
 import { Card, CardTitle, SectionHeader, Ring, Bar, ChartTooltip, Empty } from '../components/ui.jsx';
+import {KEYS,useLocal} from '../personal.js';
 import MealLibrary from '../components/MealLibrary.jsx';
 import MonthCalendar from '../components/MonthCalendar.jsx';
 import { fmtNum, fmtShort, fmtLong, dayNutrition, arcWeek, pct, addDays, monthDates } from '../lib.js';
 
 const pie0 = (n) => n.protein + n.fat + n.carbs > 0;
+const MEAL_TYPES=['Завтрак','Обед','Ужин','Перекус'];
 const MACROS = [
   { k: 'protein', label: 'Белки', color: '#38bdf8', icon: Beef, tk: 'protein' },
   { k: 'fat', label: 'Жиры', color: '#facc15', icon: Droplet, tk: 'fat' },
@@ -15,12 +17,20 @@ const MACROS = [
 
 export default function Nutrition({ data, model }) {
   const { targets } = data;
+  const [privateRows,setPrivateRows]=useLocal(KEYS.rpg,[]);
+  const [editingTargets,setEditingTargets]=useState(false);
+  const [targetDraft,setTargetDraft]=useState({});
+  const startEdit=()=>{setTargetDraft(Object.fromEntries(['calories','protein','fat','carbs'].map(k=>[k,targets[k]??''])));setEditingTargets(true)};
+  const targetFields=[['calories','Калории, ккал',100,10000],['protein','Белки, г',1,1000],['fat','Жиры, г',1,1000],['carbs','Углеводы, г',1,2000]];
+  const targetValid=targetFields.every(([k,_,min,max])=>targetDraft[k]===''||Number.isFinite(Number(targetDraft[k]))&&Number(targetDraft[k])>=min&&Number(targetDraft[k])<=max);
+  const saveTargets=()=>{if(!targetValid)return;setPrivateRows(old=>[...old.filter(r=>r.id!=='nutrition-targets'),{id:'nutrition-targets',kind:'nutrition-targets',...Object.fromEntries(targetFields.map(([k])=>[k,targetDraft[k]===''?null:Number(targetDraft[k])]))}]);setEditingTargets(false)};
   const dates = model.allDates.filter((d) => d <= model.today && dayNutrition(model.get(d)));
   const [sel, setSel] = useState(model.today);
   const kT = targets.calories ?? null;
   const idx = dates.indexOf(sel);
   const n = dayNutrition(model.get(sel)) || { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   const meals = model.get(sel)?.nutrition?.meals || [];
+  const groups=MEAL_TYPES.map(type=>({type,items:meals.filter(m=>m.type===type)}));const other=meals.filter(m=>!MEAL_TYPES.includes(m.type));if(other.length)groups.push({type:'Прочие / сводка',items:other});
   const series = dates.map((d) => { const x = dayNutrition(model.get(d)); return { date: d, label: fmtShort(d), kcal: x.kcal, protein: x.protein * 4, fat: x.fat * 9, carbs: x.carbs * 4 }; });
   const weeks = {};
   for (const d of dates) { const w = arcWeek(data, d); const x = dayNutrition(model.get(d)); weeks[w] = weeks[w] || { n: 0, kcal: 0, protein: 0, fat: 0, carbs: 0 }; weeks[w].n++; for (const k of ['kcal', 'protein', 'fat', 'carbs']) weeks[w][k] += x[k]; }
@@ -34,9 +44,10 @@ export default function Nutrition({ data, model }) {
         right={<div className="flex items-center gap-1 rounded-xl bg-white/[.05] border border-white/[.07] p-1">
           <button onClick={() => setSel(addDays(sel,-1))} className="p-1.5 rounded-lg hover:bg-white/5 disabled:opacity-30"><ChevronLeft size={16} /></button>
           <span className="text-sm text-slate-200 px-2 min-w-[7rem] text-center">{sel === model.today ? 'Сегодня' : fmtShort(sel)}</span>
-          <button onClick={() => setSel(addDays(sel,1))} className="p-1.5 rounded-lg hover:bg-white/5 disabled:opacity-30"><ChevronRight size={16} /></button>
+          <button disabled={sel>=model.today} onClick={() => setSel(addDays(sel,1))} className="p-1.5 rounded-lg hover:bg-white/5 disabled:opacity-30"><ChevronRight size={16} /></button>
         </div>} />
 
+      <Card className="mb-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-white">Личные цели КБЖУ</h2><p className="text-xs text-slate-400">Можно изменять; сохранение локально и в приватной синхронизации.</p></div><button className="wa-button" onClick={startEdit}>Настроить цели</button></div>{editingTargets&&<form className="wa-stack mt-3" onSubmit={e=>{e.preventDefault();saveTargets()}}><div className="wa-grid">{targetFields.map(([k,label,min,max])=><label key={k} className="wa-label">{label}<input type="number" min={min} max={max} step="any" value={targetDraft[k]} onChange={e=>setTargetDraft(s=>({...s,[k]:e.target.value}))}/></label>)}</div><small className="text-slate-400">Пустое значение отключает цель. Числа — пользовательская настройка, не медицинская рекомендация.</small><div className="wa-actions"><button type="submit" disabled={!targetValid} className="wa-button wa-primary">Сохранить цели</button><button type="button" className="wa-button" onClick={()=>setEditingTargets(false)}>Отмена</button></div></form>}</Card>
       <div className="grid lg:grid-cols-3 gap-3 md:gap-4 mb-4">
         <Card className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-5">
           <Ring value={pct(n.kcal, kT)} size={150} stroke={13} color={over ? '#fb7185' : '#fb923c'}>
@@ -60,13 +71,7 @@ export default function Nutrition({ data, model }) {
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-4 items-center">
             <div className="space-y-2">
               {!meals.length && (n.summary ? <div className="text-sm text-slate-300">Сумма за день, без разбивки по приёмам. БЖУ не считались.</div> : <Empty>Приёмы пищи за этот день не записаны</Empty>)}
-              {meals.map((m, i) => (
-                <div key={i} className="flex items-center gap-3 rounded-xl bg-white/[.03] px-3 py-2.5">
-                  <div className="w-16 shrink-0 text-xs text-orange-300/90">{m.type}</div>
-                  <div className="flex-1 min-w-0"><div className="text-sm text-slate-100 truncate">{m.name}</div>{m.protein != null && <div className="text-[11px] text-slate-500">Б {m.protein} · Ж {m.fat} · У {m.carbs}</div>}</div>
-                  <div className="text-sm font-medium text-white tabular-nums">{m.kcal}<span className="text-[10px] text-slate-500 ml-0.5">ккал</span></div>
-                </div>
-              ))}
+              {groups.map(({type,items})=><div key={type} className="rounded-xl border border-white/[.06] p-2.5"><div className="flex items-center justify-between text-sm font-medium text-orange-200 mb-1"><span>{type}</span><span>{fmtNum(items.reduce((s,m)=>s+(Number(m.kcal)||0),0))} ккал</span></div>{!items.length?<small className="text-slate-500">Нет записей</small>:items.map((m,i)=><div key={m.id||i} className="flex items-center gap-2 rounded-lg bg-white/[.03] px-2 py-2 mt-1"><div className="flex-1 min-w-0"><div className="text-sm text-slate-100 break-words">{m.name}</div>{m.protein!=null&&<div className="text-[11px] text-slate-400">Б {m.protein} · Ж {m.fat??'—'} · У {m.carbs??'—'}</div>}{m.portion&&<div className="text-[11px] text-slate-400">{m.portion}</div>}{m.source==='photo-estimate'&&<div className="text-[11px] text-amber-300">Фото · приблизительная оценка</div>}{m.notes&&<div className="text-[11px] text-slate-500">{m.notes}</div>}</div><div className="text-sm text-white tabular-nums whitespace-nowrap">{m.kcal} <small>ккал</small></div></div>)}</div>)}
             </div>
             {hasPie && <div className="h-36">
               <ResponsiveContainer><PieChart><Pie data={pie} dataKey="value" innerRadius={38} outerRadius={60} paddingAngle={3} stroke="none" /><Tooltip content={<ChartTooltip unit=" ккал" />} /></PieChart></ResponsiveContainer>

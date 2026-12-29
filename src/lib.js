@@ -57,6 +57,7 @@ export function setValue(set, metric) {
   if (metric === 'reps') return set.reps ?? null;
   if (metric === 'distance') return set.distanceKm ?? null;
   if (metric === 'time') return set.timeMin ?? null;
+  if (metric === 'seconds') return set.seconds ?? null;
   return set.weight ?? null;
 }
 
