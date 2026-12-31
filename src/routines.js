@@ -1,4 +1,5 @@
 import {RPG_BY_ID} from './rpg.js';
+import {POSTURE_MOVES,POSTURE_ROUTINES} from './posture.js';
 const movement=(id,name,steps,tip,sourceName=null,sourceMedia=null)=>({id,name,category:'Кардио',steps:steps.split('|'),tip,sourceName,sourceMedia,mediaId:id});
 const m=movement;
 const thenx=[
@@ -66,7 +67,7 @@ const extraExisting=[
  warmup('routine-shoulder-rolls','Круги плечами','Встаньте ровно, руки расслаблены.|Плавно поднимите и опустите плечи по кругу.|Поменяйте направление.','Не форсируйте амплитуду.','sport/warmup/07-shoulder-rolls.webp'),
  warmup('routine-torso','Повороты корпуса','Встаньте устойчиво, колени мягкие.|Медленно поверните грудную клетку.|Вернитесь и смените сторону.','Не крутите опорное колено и не тяните через боль.','sport/warmup/14-torso-twists.webp'),
 ];
-export const MOVES=Object.fromEntries([...Object.values(RPG_BY_ID),...ROUTINE_NEW_MEDIA,...extraExisting].map(x=>[x.id,x]));
+export const MOVES=Object.fromEntries([...Object.values(RPG_BY_ID),...ROUTINE_NEW_MEDIA,...extraExisting,...POSTURE_MOVES].map(x=>[x.id,x]));
 const olefMoves=['morning-standing-spinal-flex','thoracic-rotation','cat-cow','cardio-step-jacks','wall-pushup','cardio-plank-in-out','cardio-bicycles','chair-squat','hip-flexor-stretch','hamstring-stretch','morning-supine-twist'];
 const program=(id,category,title,subtitle,desc,moveIds,source,defaultMode)=>({id,category,title,subtitle,desc,moveIds,source,defaultMode});
 export const ROUTINES=[
@@ -79,6 +80,7 @@ export const ROUTINES=[
  program('posture-break','morning','Осанка в рабочий день','8 минут · перерыв от сидения','Небольшая смена положения и лёгкая мобильность, без структурных обещаний.', ['chin-tuck','thoracic-extension','thoracic-rotation','chest-stretch','wall-pushup','bird-dog'],[{label:'OSHA · перерывы при работе за ПК',url:'https://www.osha.gov/etools/computer-workstations/work-process'}],'standard'),
  program('wright-lateral-mobility','morning','Боковые движения · Mathew Wright','2 движения · резинка необязательна','В ролике @trainwithwright подтверждены боковые шаги с мини-бэндом и боковой выпад с весом. Точные подходы и повторения автора не указаны. Наш вариант: 1–2 лёгких круга, без веса и без глубокой амплитуды. Это дополнительный комплекс для ног, не обязательная ежедневная зарядка; выбирайте по восстановлению.',wrightMoves.map(x=>x.id),[{label:'Mathew Wright · оригинальный Reel',url:'https://www.instagram.com/reel/Da_gyp7R0uI/'}],'one'),
  program('elliott-morning-mobility','morning','Morning Mobility · Lucas Elliott','5 подтверждённых движений · мягкая версия','В начале ролика @lucasell_ указано Morning Mobility: 10 повторений, 2–3 подхода каждого упражнения. Из кадров подтверждены пять движений; ещё три фрагмента с упорами и ротацией не распознаны полностью, поэтому здесь их нет. Это наша безопасная адаптация, не полный повтор видео: 1–2 лёгких круга, 5–8 комфортных повторений, растяжка 10–30 сек на сторону.',elliottMoves.map(x=>x.id),[{label:'Lucas Elliott · оригинальный Reel',url:'https://www.instagram.com/reel/DepVsBPxOns/'}],'one'),
+ ...POSTURE_ROUTINES,
 ];
 // Official video's verified verbal cue timestamps. The clips are source
 // references rather than our movement variations; unclear movement omitted.
@@ -103,6 +105,7 @@ export function modesFor(program){return ['wright-lateral-mobility','elliott-mor
 export function durationFmt(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 const segment=(id,moveId,seconds,phase,label,extra={})=>({id,moveId,seconds,phase,label,...extra});
 export function routineSegments(routine,mode=routine.defaultMode){
+ if(routine.category==='posture')return routine.entries.map(([id,dose,seconds],i)=>segment('posture-'+i,id,seconds,'mobility',MOVES[id].name,{note:dose}));
  if(['wright-lateral-mobility','elliott-morning-mobility'].includes(routine.id)){
   const out=[],rounds=mode==='two'?2:1;
   for(let n=0;n<rounds;n++){
