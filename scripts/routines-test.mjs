@@ -6,7 +6,7 @@ for(const r of ROUTINES){for(const id of r.moveIds)assert.ok(MOVES[id]);for(cons
 const r=ROUTINE_BY_ID['thenx-cardio'];for(const [mode] of modesFor(r)){assert.equal(routineDuration(r,mode),1200);assert.equal(routineSegments(r,mode).length,40)}
 assert.equal(routineDuration(ROUTINE_BY_ID['shadow-cardio'],'short'),720);assert.equal(routineDuration(ROUTINE_BY_ID['shadow-cardio'],'full'),1365);
 assert.equal(ROUTINE_BY_ID['olefirenko-morning'].moveIds.length,11);
-assert.equal(ROUTINES.length,9);
+assert.equal(ROUTINES.length,13);
 const wright=ROUTINE_BY_ID['wright-lateral-mobility'],elliott=ROUTINE_BY_ID['elliott-morning-mobility'];
 assert.equal(wright.moveIds.length,2);assert.equal(elliott.moveIds.length,5);
 assert.equal(routineDuration(wright,'one'),105);assert.equal(routineDuration(wright,'two'),255);
@@ -24,4 +24,4 @@ assert.deepEqual(weekdayPlan(rows,2),[r.id]);assert.equal(logFor(rows,date,r.id)
 rows.push({id:'routine-plan:'+date,kind:'routine-plan',date,routineIds:[]});
 assert.deepEqual(datedPlan(rows,date,2),[]);assert.equal(logFor(rows,date,r.id).doneIds.length,1);
 assert.equal(consistency(rows,[{date}],[],date).xp,10);
-console.log('43 unique media slots, 9 routines, durations/steps, timer elapsed/pause/skip, separate date plan and deduplicated actual history passed');
+console.log('43 unique media slots, 13 routines, durations/steps, timer elapsed/pause/skip, separate date plan and deduplicated actual history passed');
