@@ -16,6 +16,8 @@ for(const width of [390,1440]){
  await page.waitForTimeout(1100);
  await page.getByRole('button',{name:'✓ Выполнено',exact:true}).click();
  await page.getByRole('heading',{name:'Маленький кивок лёжа'}).waitFor();
+ assert.equal(await page.locator('.routine-timer').getByRole('link',{name:/Pain Zone/}).getAttribute('href'),'https://www.tiktok.com/@kashatjbc7p/video/7578488300676123934');
+ assert.match(await page.locator('.routine-timer').textContent(),/пока выполняйте маленькие кивки без веса/);
  await page.getByRole('button',{name:'Далее →'}).click();
  await page.getByRole('button',{name:'✓ Выполнено',exact:true}).click();
  await page.getByRole('button',{name:'Пауза',exact:true}).click();
@@ -28,6 +30,12 @@ for(const width of [390,1440]){
  await page.getByRole('button',{name:'✓ Выполнено',exact:true}).click();
  await page.getByRole('button',{name:'Закончить и сохранить'}).click();
  assert.match(await page.locator('.routine-history').textContent(),/Сессия 2/);
+ await page.getByRole('button',{name:/Вечер · расслабление/}).click();
+ await page.getByRole('button',{name:'Далее →'}).click();
+ await page.getByRole('button',{name:'Далее →'}).click();
+ assert.equal(await page.locator('.routine-timer').getByRole('link',{name:/Доктор Тигран/}).getAttribute('href'),'https://www.tiktok.com/@dr.tygran/video/7635171657665072400');
+ assert.match(await page.locator('.routine-timer').textContent(),/слегка помассируйте жевательные мышцы пальцами/);
+ await page.getByRole('button',{name:/Утро · шея и осанка/}).click();
  page.once('dialog',d=>d.accept());
  await page.getByRole('button',{name:'Добавить комплексы в расписание недели'}).click();
  await page.evaluate(()=>location.hash='#/sport?view=planner');
