@@ -8,6 +8,8 @@ for(const width of [390,1440]){
  await page.getByRole('heading',{name:'Шея и осанка',exact:true}).waitFor();
  assert.equal(await page.locator('.routine-option').count(),4);
  assert.equal(await page.locator('.routine-move').count(),5);
+ assert.equal(await page.locator('.routine-timer').getByRole('link',{name:'Oshen · TikTok ↗'}).getAttribute('href'),'https://www.tiktok.com/@oshenmercado/video/7598281791325097271');
+ assert.match(await page.locator('.routine-timer').textContent(),/Не поджимайте подбородок силой к груди/);
  const src=await page.locator('.routine-timer img').getAttribute('src');assert.ok(src.includes('posture-chin.svg'));
  await page.locator('.routine-timer img').evaluate(img=>img.decode());
  await page.getByRole('button',{name:'Начать тренировку',exact:true}).click();
