@@ -5,6 +5,7 @@ import {datedPlan,ROUTINE_BY_ID,logFor} from '../routines.js';
 import {fmtShort,parse} from '../lib.js';
 import {SPORT_GROUPS} from '../sportNav.js';
 import './sport-hub.css';
+import RoutineCompletion from './RoutineCompletion.jsx';
 const items=[
  ['morning','Утренняя зарядка','Разбудить тело · подвижность',Sunrise],
  ['cardio','Кардио','Интервалы, ходьба, домашний круг',Activity],
@@ -21,12 +22,12 @@ export function ProgramHub({navigate}){
  return <section className="card sport-hub-section"><small>ВСЕ ПРОГРАММЫ</small><h2>Выберите комплекс</h2><div className="sport-hub-list">{[items[3],items[0],items[4],items[1],items[2],items[5]].map(x=>tile(x,id=>navigate(id)))}</div></section>
 }
 export function WorkoutQuick({model,navigate}){
- const [rpg]=useLocal(KEYS.rpg,[]),[programs]=useLocal(KEYS.programs,[]),[schedule]=useLocal(KEYS.schedule,{});
+ const [rpg,setRpg]=useLocal(KEYS.rpg,[]),[programs]=useLocal(KEYS.programs,[]),[schedule]=useLocal(KEYS.schedule,{});
  const date=model.today, weekday=(parse(date).getUTCDay()+6)%7;
  const plan=datedPlan(rpg,date,weekday).map(id=>ROUTINE_BY_ID[id]).filter(Boolean),strength=programs.find(p=>p.id===schedule[date]);
  return <section className="card sport-hub-section"><div className="sport-hub-heading"><div><small>СЕГОДНЯ · {fmtShort(date)}</small><h2>Быстрый старт</h2></div><button className="wa-button" onClick={()=>navigate('planner',null,null,'training')}>План дня</button></div>
  {strength&&<p className="sport-hub-plan"><Dumbbell size={18}/> <span>Силовая по расписанию: <b>{strength.name}</b></span></p>}
- {plan.length>0&&<div className="sport-hub-plan-list">{plan.map(r=>{const log=logFor(rpg,date,r.id);return <button key={r.id} onClick={()=>navigate(r.category,date,r.id,'training')}><span><small>{log?.status==='completed'?'✓ Выполнено':'По плану'}</small><b>{r.title}</b></span><ChevronRight size={16}/></button>})}</div>}
+ {plan.length>0&&<div className="sport-hub-plan-list">{plan.map(r=>{const log=logFor(rpg,date,r.id);return <div className="sport-hub-plan-row" key={r.id}><button onClick={()=>navigate(r.category,date,r.id,'training')}><span><small>{log?.status==='completed'?'✓ Выполнено':'По плану'}</small><b>{r.title}</b></span><ChevronRight size={16}/></button><RoutineCompletion routine={r} date={date} today={date} rows={rpg} setRows={setRpg} compact/></div>})}</div>}
  <div className="sport-hub-list">{[items[0],items[4],items[1],items[2]].map(x=>tile(x,id=>navigate(id,date,null,'training')))}</div></section>;
 }
 export function ProgressMenu({view,navigate}){

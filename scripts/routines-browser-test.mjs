@@ -13,7 +13,7 @@ assert.ok(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWi
 await page.evaluate(()=>location.hash='#/sport?view=morning');await page.getByRole('heading',{name:'Зарядка и восстановление'}).waitFor();assert.equal(await page.locator('.routine-move').count(),11);
 await page.evaluate(()=>location.hash='#/sport?view=planner');await page.getByRole('heading',{name:'План дня'}).waitFor();await page.getByRole('button',{name:'Изменить этот день'}).click();
 const editor=page.locator('.routine-planner section').filter({has:page.getByRole('button',{name:'Сохранить план'})});const checks=editor.locator('input[type=checkbox]');for(let i=0;i<await checks.count();i++)await checks.nth(i).uncheck();await checks.first().check();await page.getByRole('button',{name:'Сохранить план'}).click();
-assert.equal(await page.locator('.routine-quest').count(),1);await page.locator('.routine-quest summary').click();await page.locator('.routine-quest input[type=checkbox]').first().check();
+assert.equal(await page.locator('.routine-quest').count(),1);await page.locator('.routine-quest summary').click();await page.locator('.routine-quest .routine-checkbox input[type=checkbox]').first().check();
 assert.equal(await page.locator('.routine-history').count(),1);assert.ok((await page.locator('.routine-quest summary').textContent()).includes('1/20'));
 await page.getByRole('button',{name:'Пропустить',exact:true}).click();assert.ok((await page.locator('.routine-history').textContent()).includes('Пропущено'));
 await page.getByRole('button',{name:'Перенести',exact:true}).click();assert.ok((await page.locator('.routine-history').textContent()).includes('Перенесено'));
