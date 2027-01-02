@@ -10,7 +10,7 @@ import Viewer, { loadPhotoSwipe, warmPhoto } from '../photos/Viewer.jsx';
 
 const dateOf = (p) => p.takenAt || p.uploadedAt || '';
 
-function Connect({ token, onChange }) {
+function Connect({ token, access, onChange }) {
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState('');
   const [busy, setBusy] = useState(false);
@@ -22,15 +22,20 @@ function Connect({ token, onChange }) {
     catch (e) { setErr(e.message); }
     finally { setBusy(false); }
   };
-  if (token) return (
-    <div className="flex items-center gap-2 text-xs text-slate-400">
-      <KeyRound size={14} className="text-emerald-400" /> Загрузка подключена на этом устройстве
-      <button className="ml-auto text-rose-300 hover:text-rose-200" onClick={() => { if (confirm('Удалить токен с этого устройства?')) { setToken(''); onChange(''); } }}>Удалить токен</button>
-    </div>
-  );
+  const invalid = access.state === 'invalid';
+  const verified = access.state === 'valid';
+  const label = verified ? 'Загрузка подключена на этом устройстве'
+    : invalid ? 'Токен загрузки недействителен или не имеет доступа к записи'
+    : access.state === 'checking' ? 'Проверяем токен загрузки…' : 'Не удалось проверить токен загрузки';
+
   return (
     <div>
-      <button onClick={() => setOpen(!open)} className="flex items-center gap-2 text-sm text-sky-300"><KeyRound size={16} /> Подключить загрузку</button>
+      {token && <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-2">
+        <KeyRound size={14} className={verified ? 'text-emerald-400' : 'text-amber-300'} /> <span>{label}</span>
+        <button className="ml-auto text-rose-300 hover:text-rose-200" onClick={() => { if (confirm('Удалить токен с этого устройства?')) { setToken(''); onChange(''); setOpen(false); setVal(''); } }}>Удалить токен</button>
+      </div>}
+      {token && !verified && <p className="text-xs text-amber-200 mb-2">{invalid ? 'Просмотр фото не зависит от токена. Для загрузки и изменений замените токен.' : 'Просмотр фото доступен независимо от проверки токена.'} {access.message}</p>}
+      <button onClick={() => setOpen(!open)} className="flex items-center gap-2 text-sm text-sky-300"><KeyRound size={16} /> {token ? 'Заменить токен' : 'Подключить загрузку'}</button>
       {open && <div className="mt-3 text-sm text-slate-300 space-y-2">
         <ol className="list-decimal pl-5 space-y-1 text-slate-400">
           <li>Откройте <a className="text-sky-300 underline" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">github.com/settings/personal-access-tokens/new</a> (войдите как {OWNER}).</li>
@@ -98,6 +103,8 @@ export default function Photos() {
   const [token, setTok] = useState(getToken);
   const [man, setMan] = useState(null);
   const [err, setErr] = useState('');
+  const [access, setAccess] = useState({token: null, state: 'checking'});
+  const loadSeq = useRef(0);
   const [progress, setProgress] = useState(null);
   const [view, setView] = useState(null);
   const [album, setAlbum] = useState(null); // null = список альбомов
@@ -107,15 +114,31 @@ export default function Photos() {
   const input = useRef(null);
 
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
     setErr('');
-    try { setMan(await loadManifest(token)); }
-    catch (e) { setErr(e.message); setMan((m) => m || { albums: [], photos: [] }); }
+    // Public gallery reads never depend on the device's write credential.
+    if (token) {
+      setAccess({ token, state: 'checking' });
+      checkToken(token).then(() => {
+        if (seq === loadSeq.current) setAccess({ token, state: 'valid' });
+      }).catch(e => {
+        if (seq === loadSeq.current) setAccess({ token, state: [401, 403, 404].includes(e.status) ? 'invalid' : 'unavailable',
+          message: e.status === 401 ? 'GitHub 401: токен истёк, отозван или введён неверно.' : '' });
+      });
+    } else setAccess({ token, state: 'none' });
+    try { const m = await loadManifest(); if (seq === loadSeq.current) setMan(m); }
+    catch (e) {
+      if (seq !== loadSeq.current) return;
+      setErr('Не удалось получить список фото. ' + e.message);
+      setMan(m => m ? { ...m, loaded: false, offline: true } : null);
+    }
   }, [token]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); return () => { ++loadSeq.current; }; }, [load]);
   useEffect(() => {
     const on = () => { load(); };
     window.addEventListener('bnb-refresh', on);
-    return () => window.removeEventListener('bnb-refresh', on);
+    window.addEventListener('online', on);
+    return () => { window.removeEventListener('bnb-refresh', on); window.removeEventListener('online', on); };
   }, [load]);
   const [repoKB, setRepoKB] = useState(null);
   useEffect(() => { repoSizeKB().then(setRepoKB); }, [man?.sha]);
@@ -131,10 +154,13 @@ export default function Photos() {
   const cur = albums.find((a) => a.id === album);
   const title = album === ALL ? 'Все фото' : album === NONE ? 'Без альбома' : cur?.name;
   const online = useOnline();
-  const readOnly = !online || !!man?.offline; // без сети только просмотр
+  const offlineView = !online || !!man?.offline;
+  const tokenAccess = access.token === token ? access : { state: 'checking' };
+  const readOnly = offlineView || !man?.loaded || tokenAccess.state !== 'valid';
+  useEffect(() => { if (readOnly) setSel(null); }, [readOnly]);
   const off = useOfflinePhotos(man, albumOf, online);
   const albumKeys = useMemo(() => [...albums.map((a) => a.id), NONE], [albums]);
-  const offNote = readOnly && <div className="mb-3 text-xs text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-xl px-3 py-2">Нет сети: показаны сохранённые фото. Загрузка, удаление и перенос недоступны, пока не появится интернет.</div>;
+  const offNote = offlineView && <div className="mb-3 text-xs text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-xl px-3 py-2">Нет связи со списком фото: показана сохранённая копия. Загрузка, удаление и перенос недоступны, пока не появится интернет.</div>;
 
   const run = async (fn) => {
     setBusyOp(true);
@@ -170,8 +196,9 @@ export default function Photos() {
     const r = await run(() => createAlbum(token, name.trim()));
     if (r) setAlbum(r.id);
   };
-  const rename = () => { const name = prompt('Новое название', cur.name); if (name?.trim()) run(() => renameAlbum(token, cur.id, name.trim())); };
+  const rename = () => { if (readOnly) return; const name = prompt('Новое название', cur.name); if (name?.trim()) run(() => renameAlbum(token, cur.id, name.trim())); };
   const removeAlbum = async () => {
+    if (readOnly) return;
     const n = sorted.length;
     if (!confirm(`Удалить альбом «${cur.name}»?`)) return;
     let withPhotos = false;
@@ -193,7 +220,7 @@ export default function Photos() {
   const press = useRef({ timer: null, fired: false, x: 0, y: 0 });
   const clearPress = () => { clearTimeout(press.current.timer); press.current.timer = null; };
   const onGridPointerDown = (e, id) => {
-    if (!token || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (readOnly || (e.pointerType === 'mouse' && e.button !== 0)) return;
     press.current.fired = false;
     press.current.x = e.clientX;
     press.current.y = e.clientY;
@@ -234,7 +261,7 @@ sorted.length > 0 && <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-co
         </button>
       ))}
     </div>
-  ), [sorted, sel, token]);
+  ), [sorted, sel, token, readOnly]);
 
   const busy = progress && !progress.finished;
   const uploadCard = (
@@ -253,7 +280,7 @@ sorted.length > 0 && <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-co
         {progress.errors.length > 0 && <ul className="mt-2 text-xs text-rose-300 space-y-0.5">{progress.errors.map((e, i) => <li key={i}>{e.name}: {e.error}</li>)}</ul>}
         {progress.finished && <button className="mt-1 text-xs text-slate-500" onClick={() => setProgress(null)}>Скрыть</button>}
       </div>}
-      <Connect token={token} onChange={setTok} />
+      <Connect token={token} access={tokenAccess} onChange={setTok} />
     </Card>
   );
   const iconBtn = 'p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[.06] disabled:opacity-40';
@@ -262,7 +289,7 @@ sorted.length > 0 && <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-co
     <div onDragOver={(e) => { if (!token || !album || readOnly) return; e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)}
       onDrop={(e) => { if (!token || !album || readOnly) return; e.preventDefault(); setDragOver(false); upload(e.dataTransfer.files); }}>
       {!album ? <>
-        <SectionHeader title="Фотки" subtitle={man ? `${photos.length} фото · ${albums.length} альб.` : 'Загрузка…'}
+        <SectionHeader title="Фотки" subtitle={man ? `${photos.length} фото · ${albums.length} альб.` : err ? 'Список фото недоступен' : 'Загрузка…'}
           right={<div className="flex gap-1">
             {token && <button disabled={busyOp || readOnly} onClick={newAlbum} className={iconBtn} aria-label="Новый альбом"><FolderPlus size={18} /></button>}
             <button onClick={load} aria-label="Обновить" className={iconBtn}><RefreshCw size={16} /></button></div>} />
@@ -283,12 +310,12 @@ sorted.length > 0 && <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-co
           <div className="min-w-0 flex-1"><div className="text-xl font-semibold text-white truncate">{title}</div><div className="text-xs text-slate-500">{sorted.length} фото · {fmtSize(sumBytes(sorted))}</div></div>
           {token && cur && !sel && <><button disabled={busyOp || readOnly} onClick={rename} className={iconBtn} aria-label="Переименовать"><Pencil size={16} /></button>
             <button disabled={busyOp || readOnly} onClick={removeAlbum} className={`${iconBtn} hover:text-rose-300`} aria-label="Удалить альбом"><Trash2 size={16} /></button></>}
-          {token && sorted.length > 0 && sel && (
+          {token && !readOnly && sorted.length > 0 && sel && (
             <button type="button" onClick={toggleAll} className="min-h-[44px] px-3 rounded-xl text-sm text-sky-300 hover:bg-white/[.06] touch-manipulation">
               {allOn ? 'Снять все' : 'Выбрать все'}
             </button>
           )}
-          {token && sorted.length > 0 && (
+          {token && !readOnly && sorted.length > 0 && (
             <button type="button" onClick={() => setSel(sel ? null : new Set())} className="min-h-[44px] px-3 rounded-xl text-sm text-sky-300 hover:bg-white/[.06] touch-manipulation">
               {sel ? 'Готово' : 'Выбрать'}
             </button>

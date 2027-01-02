@@ -41,12 +41,11 @@ async function manifestAt(sha) {
 
 // Свежий манифест: SHA ветки через API (по нему raw неизменяем и не кешируется устаревшим),
 // при лимите API без токена — raw ветки с cache-bust.
-async function loadManifestOnline(token) {
+async function loadManifestOnline() {
   try {
-    const sha = await headSha(token);
+    const sha = await headSha();
     return { sha, ...(await manifestAt(sha)) };
   } catch (e) {
-    if (token && (e.status === 401 || e.status === 403)) throw e;
     const r = await fetch(`${rawUrl('photos.json')}?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) throw new Error(`photos.json: HTTP ${r.status}`);
     return { sha: null, ...norm(await r.json()) };
@@ -54,13 +53,12 @@ async function loadManifestOnline(token) {
 }
 
 // Онлайн — свежий манифест (и копия в Cache Storage); без сети — последняя сохранённая копия (offline: true).
-export async function loadManifest(token = getToken()) {
+export async function loadManifest() {
   try {
-    const m = await loadManifestOnline(token);
-    saveManifest(m);
+    const m = await loadManifestOnline();
+    await saveManifest(m);
     return { ...m, loaded: true };
   } catch (e) {
-    if (token && (e.status === 401 || e.status === 403)) throw e;
     const saved = await loadSavedManifest();
     if (!saved) throw e;
     return { sha: null, ...norm(saved), offline: true };
@@ -69,7 +67,7 @@ export async function loadManifest(token = getToken()) {
 
 export async function checkToken(token) {
   const repo = await gh('', { token });
-  if (!repo.permissions?.push) throw new Error('У токена нет права записи (Contents: Read and write)');
+  if (!repo.permissions?.push) { const e = new Error('У токена нет права записи (Contents: Read and write)'); e.status = 403; throw e; }
   return true;
 }
 
