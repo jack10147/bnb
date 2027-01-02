@@ -19,6 +19,12 @@ self.addEventListener('install', (e) => {
 // Страница сама просит активировать новую версию (кнопка «Обновить» / первое открытие).
 self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING' || e.data?.type === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data?.type === 'TIMER_ONLY_UPDATE') {
+    e.waitUntil((async () => {
+      const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+      if (windows.every(c => !c.url.startsWith(SCOPE.href) || isStandalonePage(c.url))) await self.skipWaiting();
+    })());
+  }
   if (e.data?.type === 'OFFLINE_STATUS' && e.ports?.[0]) {
     e.waitUntil((async () => {
       try {
@@ -71,7 +77,22 @@ async function navigate(req) {
   // Keep HTML and hashed JS/CSS on the same installed version until the
   // explicit service-worker update. Caching fresh HTML alone can strand
   // the app when the network drops before its new chunks arrive.
-  const key = isStandalonePage(req.url) ? abs('timer/index.html') : abs('index.html');
+  // Timer has inline CSS and JS; it is safe to refresh independently while
+  // preserving the offline cache. The main app still uses versioned assets.
+  if (isStandalonePage(req.url)) {
+    const timerKey = abs('timer/index.html');
+    if (self.navigator?.onLine !== false) {
+      try {
+        const r = await withTimeout(new Request(req, {cache: 'no-cache'}), 4000);
+        if (r.ok) {
+          try { await (await caches.open(SHELL)).put(timerKey, r.clone()); } catch {}
+          return r;
+        }
+      } catch {}
+    }
+    return (await shellMatch(timerKey)) || new Response('Офлайн: секундомер недоступен', {status: 503});
+  }
+  const key = abs('index.html');
   const cached = await shellMatch(key);
   if (cached) return cached;
   if (self.navigator?.onLine !== false) {

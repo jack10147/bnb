@@ -28,12 +28,14 @@
 
   #stage {
     position: fixed; inset: 0; overflow: hidden;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid; grid-template-columns: minmax(0, 1fr);
   }
+  #stage.dual { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stopwatch[hidden] { display: none; }
   .stopwatch { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
   .stopwatch + .stopwatch { border-left: 1px solid #252525; }
   @media (orientation: portrait) {
-    #stage { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    #stage.dual { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
     .stopwatch + .stopwatch { border-left: none; border-top: 1px solid #252525; }
   }
 
@@ -101,6 +103,7 @@
     <div class="clock" aria-live="off"></div>
     <div class="controls">
       <button class="btn reset" type="button" aria-label="Сброс секундомера 1">Сброс</button>
+      <button class="btn add-second" type="button" aria-label="Запустить второй секундомер">Второй</button>
       <button class="btn toggle start" type="button" aria-label="Старт секундомера 1">Старт</button>
     </div>
   </section>
@@ -123,6 +126,7 @@
   var resetBtn = panel.querySelector('.reset');
   var toggleBtn = panel.querySelector('.toggle');
   var controls = panel.querySelector('.controls');
+  var addBtn = panel.querySelector('.add-second');
 
   // ---------- state ----------
   // accumulated: ms counted before the current run
@@ -257,11 +261,13 @@
 
   function fit() {
     var W = panel.clientWidth, H = panel.clientHeight;
+    if (!W || !H) return;
 
     // buttons: small relative to the window, a bit bigger when there is room
     var d = Math.max(26, Math.min(Math.min(W, H) * 0.17, W * 0.16, 92));
     resetBtn.style.setProperty('--d', d + 'px');
     toggleBtn.style.setProperty('--d', d + 'px');
+    if (addBtn) addBtn.style.setProperty('--d', d + 'px');
     var pad = Math.max(5, d * 0.2);
     var ring = d * 0.08;                       // outer ring sticks out
     controls.style.setProperty('--pad', pad + 'px');
@@ -300,7 +306,7 @@
       var left = W / 2 + inkRel.l * sc, right = W / 2 + inkRel.r * sc;
       return left < lb || right > rb;
     };
-    if (overlapsButtonsX(scale) && !fitsBand(scale)) {
+    if ((addBtn || overlapsButtonsX(scale)) && !fitsBand(scale)) {
       scale = Math.min(scale, (bandBottom - bandTop) / inkH);
     }
 
@@ -313,7 +319,7 @@
     var inkHs = inkH * scale;
     var desiredInkTop = (H - inkHs) / 2;
     var gapB = Math.max(3, H * 0.02);
-    if (overlapsButtonsX(scale) && desiredInkTop + inkHs > btnTop - gapB) {
+    if ((addBtn || overlapsButtonsX(scale)) && desiredInkTop + inkHs > btnTop - gapB) {
       desiredInkTop = Math.max(marginY * 0.5, btnTop - gapB - inkHs);
     }
     clockEl.style.top = (desiredInkTop - inkTopRel) + "px";
@@ -326,7 +332,9 @@
 
   window.addEventListener('storage', function (e) {
     if (e.key === KEY || e.key === null) {
-      load(); updateButtons(); render(true); updateTitle(); schedule();
+      load(); updateButtons(); render(true);
+      if (number === 2 && state.running) setDual(true);
+      updateTitle(); schedule();
     }
   });
 
@@ -335,6 +343,8 @@
   render(true);
   return {
     toggle: toggle,
+    start: start,
+    elapsed: elapsed,
     reset: reset,
     fit: fit,
     render: render,
@@ -349,8 +359,39 @@
     createStopwatch(panels[1], 'focus-stopwatch-v2-second', 2)
   ];
 
+  var stage = document.getElementById('stage');
+  var secondButton = document.querySelector('.add-second');
+  var dual = false;
+  var VIEW_KEY = 'focus-stopwatch-second-visible';
+  function setDual(show, persist) {
+    dual = !!show;
+    stage.classList.toggle('dual', dual);
+    panels[1].hidden = !dual;
+    if (persist !== false) {
+      try { localStorage.setItem(VIEW_KEY, dual ? '1' : '0'); } catch (e) {}
+    }
+    secondButton.textContent = dual ? 'Скрыть' : 'Второй';
+    secondButton.setAttribute('aria-label', dual ? 'Скрыть второй секундомер' : 'Запустить второй секундомер');
+    fitAll();
+    updateTitle();
+  }
+  secondButton.addEventListener('click', function () {
+    if (!dual) { setDual(true); watches[1].start(); }
+    else if (!watches[1].running()) setDual(false);
+    secondButton.blur();
+  });
+  function restoreView() {
+    var saved = null;
+    try { saved = localStorage.getItem(VIEW_KEY); } catch (e) {}
+    setDual(watches[1].running() || saved === '1' || (saved === null && watches[1].elapsed() > 0), false);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === VIEW_KEY) restoreView();
+  });
+
   function updateTitle() {
-    var t = watches.map(function (w) { return w.title(); }).join(' | ') + ' · Фокус';
+    secondButton.disabled = dual && watches[1].running();
+    var t = (dual ? watches : watches.slice(0, 1)).map(function (w) { return w.title(); }).join(' | ') + ' · Фокус';
     if (document.title !== t) document.title = t;
   }
   function renderAll(force) {
@@ -393,6 +434,7 @@
   window.addEventListener('keydown', function (e) {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target && e.target.tagName === 'BUTTON' && !e.shiftKey) return;
+    if (e.shiftKey && !dual && (e.code === 'Space' || e.key === ' ')) setDual(true);
     var watch = watches[e.shiftKey ? 1 : 0];
     if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); watch.toggle(); }
     else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
@@ -400,15 +442,35 @@
     }
   });
   document.addEventListener('dblclick', function (e) { e.preventDefault(); });
-  function fitAll() { watches.forEach(function (w) { w.fit(); }); }
+  function fitAll() { watches.forEach(function (w, index) { if (index === 0 || dual) w.fit(); }); }
   window.addEventListener('resize', fitAll);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) { renderAll(true); schedule(); }
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  restoreView();
   renderAll(true);
   schedule();
   wake();
+
+  // An older Winter Arc worker can have cached an earlier standalone timer.
+  // Safely activate an installed update when the timer is the only open page.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return;
+      function requestTimerUpdate() {
+        if (reg.waiting) reg.waiting.postMessage({type: 'TIMER_ONLY_UPDATE'});
+      }
+      requestTimerUpdate();
+      reg.addEventListener('updatefound', function () {
+        var worker = reg.installing;
+        if (worker) worker.addEventListener('statechange', function () {
+          if (worker.state === 'installed') requestTimerUpdate();
+        });
+      });
+      reg.update().catch(function () {});
+    }).catch(function () {});
+  }
 })();
 </script>
 </body>
