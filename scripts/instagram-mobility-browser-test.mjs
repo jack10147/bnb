@@ -7,11 +7,7 @@ for(const width of [390,1440]){
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
  await page.route('https://www.youtube-nocookie.com/embed/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<html>test iframe</html>'}));
  await page.goto(base+'#/sport?view=morning');
- assert.equal(await page.locator('iframe').count(),0);
- await page.locator('.routine-action').getByRole('button',{name:'Демонстрация · оригинал'}).click();
- assert.ok((await page.locator('iframe').getAttribute('src')).includes('start=240&end=260&autoplay=0&mute=1'));
- await page.locator('.routine-action').getByRole('button',{name:'Скрыть демонстрацию'}).click();
- assert.equal(await page.locator('iframe').count(),0);
+ const demo=page.locator('.routine-action .routine-original');await demo.scrollIntoViewIfNeeded();await demo.locator('video').waitFor();assert.ok((await demo.locator('video').getAttribute('src')).startsWith('blob:'));
  await page.locator('.routine-option').filter({hasText:'Mathew Wright'}).click();
  assert.equal(await page.locator('.routine-move').count(),2);
  await page.getByText('Точные подходы и повторения автора не указаны.',{exact:false}).waitFor();
@@ -28,10 +24,10 @@ for(const width of [390,1440]){
  await edit.getByLabel('Morning Mobility · Lucas Elliott',{exact:false}).check();
  await page.getByRole('button',{name:'Сохранить план'}).click();
  await page.locator('.routine-quest').filter({hasText:'Morning Mobility · Lucas Elliott'}).locator('summary').click();
- await page.locator('.routine-quest').filter({hasText:'Morning Mobility · Lucas Elliott'}).locator('input[type=checkbox]').first().check();
+ await page.locator('.routine-quest').filter({hasText:'Morning Mobility · Lucas Elliott'}).locator('.routine-checkbox input[type=checkbox]').first().check();
  await page.locator('.routine-history').filter({hasText:'Morning Mobility · Lucas Elliott'}).waitFor();
  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{timeout:25000});await ctx.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});await page.evaluate(()=>location.hash='#/sport?view=planner');await page.locator('.routine-history').filter({hasText:'Morning Mobility · Lucas Elliott'}).waitFor();
- await page.evaluate(()=>location.hash='#/sport?view=morning');await page.locator('.routine-action').getByRole('button',{name:'Демонстрация · оригинал'}).click();await page.getByText('Нет сети. Упражнение, текст и таймер доступны офлайн.').waitFor();assert.equal(await page.locator('iframe').count(),0);
+ await page.evaluate(()=>location.hash='#/sport?view=morning');await page.locator('.routine-action .routine-original').scrollIntoViewIfNeeded();await page.locator('.routine-action video').waitFor();assert.equal(await page.locator('iframe').count(),0);
  assert.deepEqual(errors,[]);assert.ok(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)));await ctx.close();console.log(width+'px: source-linked routines, intervals, date planner, opt-in clip and offline fallback/history passed');
 }
 await browser.close();

@@ -13,8 +13,8 @@ assert.equal(routineDuration(wright,'one'),105);assert.equal(routineDuration(wri
 assert.equal(routineDuration(elliott,'one'),360);assert.equal(routineDuration(elliott,'two'),765);
 assert.ok(wright.source[0].url.includes('Da_gyp7R0uI'));assert.ok(elliott.source[0].url.includes('DepVsBPxOns'));
 assert.ok(elliott.desc.includes('10 повторений, 2–3 подхода'));
-const clip=sourceDemo('olefirenko-morning','morning-standing-spinal-flex');assert.equal(clip.start,240);assert.equal(clip.end,260);assert.ok(clip.embedUrl.includes('start=240&end=260&autoplay=0&mute=1'));
-assert.equal(sourceDemo('olefirenko-morning','cardio-plank-in-out'),null);assert.equal(sourceDemo('elliott-morning-mobility','morning-standing-spinal-flex'),null);
+const clip=sourceDemo('olefirenko-morning','morning-standing-spinal-flex');assert.equal(clip.start,239);assert.equal(clip.end,258);assert.ok(clip.path.endsWith('01-spine.mp4'));
+assert.ok(sourceDemo('olefirenko-morning','cardio-plank-in-out').path.endsWith('06-leg-switch.mp4'));for(const id of ROUTINE_BY_ID['olefirenko-morning'].moveIds)assert.ok(sourceDemo('olefirenko-morning',id).path);assert.equal(sourceDemo('elliott-morning-mobility','morning-standing-spinal-flex'),null);
 const segments=routineSegments(r),reducer=(s,type,now)=>timerReducer(s,{type,now},segments);
 let s=timerInitial(segments);s=reducer(s,'start',1000);s=reducer(s,'tick',6000);assert.equal(s.remaining,15000);s=reducer(s,'pause',11000);assert.equal(s.remaining,10000);s=reducer(s,'start',30000);s=reducer(s,'tick',40000);assert.equal(s.index,1);assert.deepEqual(s.doneIds,[r.moveIds[0]]);
 s=reducer(s,'next',40100);assert.equal(s.index,2);s=reducer(s,'next',40200);assert.equal(s.index,3);assert.deepEqual(s.doneIds,[r.moveIds[0]]);

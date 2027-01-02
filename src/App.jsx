@@ -17,6 +17,7 @@ import SyncPanel from './components/SyncPanel.jsx';
 import usePrivateSync from './components/usePrivateSync.js';
 import useOnline from './offline/useOnline.js';
 import useOfflineReady from './offline/useOfflineReady.js';
+import InstallPanel from './offline/InstallPanel.jsx';
 import { WifiOff } from 'lucide-react';
 import { useAppUpdate, RefreshButton, UpdateBanner, UpdateToast } from './offline/UpdateBar.jsx';
 import { readCachedData, fetchFreshData } from './appData.js';
@@ -156,6 +157,7 @@ export default function App() {
         <UpdateBanner waiting={update.waiting} onApply={update.onApply} />
         <div role="status" className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 border-t text-xs py-1.5 px-3 text-center ${online?'bg-emerald-500/5 border-white/5 text-slate-300':'bg-amber-500/15 border-amber-400/20 text-amber-200'}`}>
           <span className="inline-flex items-center gap-1">{offlineReady==='ready'?<>✓ Готово офлайн</>:offlineReady==='unsupported'?'Офлайн-установка не поддерживается':'Подготовка офлайн — оставьте сайт открытым'}</span>
+          <InstallPanel ready={offlineReady} online={online}/>
           {!online&&<span className="inline-flex items-center gap-1"><WifiOff size={13}/> Нет сети · записи на устройстве</span>}
           {sync.config?<button onClick={()=>setSyncOpen(true)} className={sync.pending?'text-amber-300 underline':'text-emerald-300'}>{sync.pending?'Ожидает синхронизации':sync.busy?'Синхронизация…':sync.status}</button>:<button onClick={()=>setSyncOpen(true)} className="text-slate-400 underline">Синхронизация не подключена</button>}
         </div>

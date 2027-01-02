@@ -73,7 +73,7 @@ const program=(id,category,title,subtitle,desc,moveIds,source,defaultMode)=>({id
 export const ROUTINES=[
  program('thenx-cardio','cardio','20-минутный круг THENX','20 станций · без прыжков в адаптации','Список оригинальных станций сохранён по источнику; таймер и движения ниже — наша адаптация. 45/15 сек даёт 20 минут, пауза 15 сек не подтверждена в оригинале. Начните с щадящего режима.',thenx.map(x=>x.id),[{label:'Официальный список THENX',url:'https://app.thenx.com/workouts/7227'},{label:'Оригинальное видео',url:'https://www.youtube.com/watch?v=Eq4qBpBa07I'}],'gentle'),
  program('shadow-cardio','cardio','Теневая работа Precision Striking','3 или 6 раундов · умеренный темп','Оригинал Do Some Padwork With Me! (22:32). Это бесконтактная адаптация по мотивам: точные комбинации автора не подтверждены; разминка, короткие раунды и восстановление.',boxing.map(x=>x.id),[{label:'Precision Striking · оригинал',url:'https://youtu.be/tPuvwPYjULw'},{label:'Обычная стойка · 0:00',url:'https://youtu.be/tPuvwPYjULw?t=0'},{label:'Зеркальная стойка · 11:59',url:'https://youtu.be/tPuvwPYjULw?t=719'}],'short'),
- program('olefirenko-morning','morning','Зарядка по Олефиренко · адаптация','11 станций · без прыжков','В оригинале 3 движения мобилизации, 5 основных упражнений и 3 растяжки. Автор предлагает 2 круга по 30/10 сек с минутой отдыха. Ниже мягкая адаптация: начните с одного круга, без глубокого приседа и прыжков; положения не все подтверждены визуально.', [...new Set(olefMoves)], [{label:'Владимир Олефиренко · видео',url:'https://youtu.be/XEp0DujLDNE'},...[[240,'Сгибание позвоночника'],[355,'Ротация в приседе'],[460,'Обратный верблюд'],[602,'Jumping jack'],[652,'Лодочка'],[705,'Перестановка ног'],[745,'Велосипед'],[800,'Подъём с колен'],[905,'Передняя часть бедра'],[1085,'Задняя часть бедра'],[1190,'L-stretch']].map(([t,label])=>({label,url:'https://youtu.be/XEp0DujLDNE?t='+t}))], 'one'),
+ program('olefirenko-morning','morning','Зарядка по Олефиренко · адаптация','11 станций · без прыжков','В оригинале 3 движения мобилизации по 5 повторений, 5 основных упражнений (2 круга по 30/10 сек с минутой отдыха) и 3 растяжки. Все 11 демонстраций взяты из оригинального видео. Таймер ниже — мягкая адаптация для колена: начните с одного круга, без глубокого приседа и прыжков.', [...new Set(olefMoves)], [{label:'Владимир Олефиренко · видео',url:'https://youtu.be/XEp0DujLDNE'},...[[240,'Сгибание позвоночника'],[355,'Ротация в приседе'],[460,'Обратный верблюд'],[602,'Jumping jack'],[652,'Лодочка'],[705,'Перестановка ног'],[745,'Велосипед'],[800,'Подъём с колен'],[905,'Передняя часть бедра'],[1085,'Задняя часть бедра'],[1190,'L-stretch']].map(([t,label])=>({label,url:'https://youtu.be/XEp0DujLDNE?t='+t}))], 'one'),
  program('morning-main','morning','Утренняя зарядка','12 минут · общая подвижность','Мягкая ежедневная последовательность: разбудить тело после сна, без тяжёлой нагрузки и без обещания исправить осанку. Это наша базовая версия, не точное воспроизведение какого-либо ролика.', ['walk-cardio','routine-neck','routine-wrists','routine-shoulder-rolls','routine-torso','cat-cow','scapular-push','chin-tuck','thoracic-rotation','calf-stretch'],[],'standard'),
  program('morning-back','morning','Спина и осанка','10 минут · мягкая мобильность','Чередуйте с вариантом для ног. После сидячей работы делайте короткие перерывы; не удерживайте «идеальную» позу насильно. При стойких симптомах нужна очная оценка.', ['walk-cardio','chin-tuck','thoracic-extension','thoracic-rotation','cat-cow','bird-dog','chest-stretch','lat-stretch'],[{label:'NHS · верхний отдел спины',url:'https://roh.nhs.uk/news-events/3-tips-for-upper-back-pain'}],'standard'),
  program('morning-legs','morning','Ноги и тазобедренная мобильность','10 минут · без тяжёлых приседаний','Мягкая ходьба, комфортный диапазон и растяжка без пружинений. При боли, отёке или нестабильности колена остановитесь; не сидите на больном колене.', ['walk-cardio','calf-raise','bridge','chair-squat','hip-flexor-stretch','hamstring-stretch','calf-stretch'],[],'standard'),
@@ -82,23 +82,24 @@ export const ROUTINES=[
  program('elliott-morning-mobility','morning','Morning Mobility · Lucas Elliott','5 подтверждённых движений · мягкая версия','В начале ролика @lucasell_ указано Morning Mobility: 10 повторений, 2–3 подхода каждого упражнения. Из кадров подтверждены пять движений; ещё три фрагмента с упорами и ротацией не распознаны полностью, поэтому здесь их нет. Это наша безопасная адаптация, не полный повтор видео: 1–2 лёгких круга, 5–8 комфортных повторений, растяжка 10–30 сек на сторону.',elliottMoves.map(x=>x.id),[{label:'Lucas Elliott · оригинальный Reel',url:'https://www.instagram.com/reel/DepVsBPxOns/'}],'one'),
  ...POSTURE_ROUTINES,
 ];
-// Official video's verified verbal cue timestamps. The clips are source
-// references rather than our movement variations; unclear movement omitted.
+// Verified directly against the supplied recording. Local clips have no audio.
+// The original is a technique reference and is not silently substituted for the knee-friendly adaptation.
 const olefDemonstrations={
- 'morning-standing-spinal-flex':{start:240,end:260,label:'Сгибание позвоночника'},
- 'thoracic-rotation':{start:355,end:375,label:'Ротация в глубоком приседе'},
- 'cat-cow':{start:460,end:480,label:'Обратный верблюд'},
- 'cardio-step-jacks':{start:602,end:622,label:'Jumping jack'},
- 'wall-pushup':{start:652,end:672,label:'Отжимание «лодочкой»'},
- 'cardio-bicycles':{start:745,end:765,label:'Велосипед'},
- 'chair-squat':{start:800,end:820,label:'Подъём с колен'},
- 'hip-flexor-stretch':{start:905,end:925,label:'Растяжка переднего бедра'},
- 'hamstring-stretch':{start:1085,end:1105,label:'Растяжка задней части бедра'},
- 'morning-supine-twist':{start:1190,end:1210,label:'L-stretch лёжа'},
+ 'morning-standing-spinal-flex':{start:239,end:258,file:'01-spine',label:'Последовательное сгибание позвоночника',dose:'5 повторений',description:'Автор плавно округляет спину сверху вниз, наклоняется и постепенно возвращается в стойку.'},
+ 'thoracic-rotation':{start:351,end:374,file:'02-rotation',label:'Ротация грудной клетки в глубоком приседе',dose:'5 повторений',description:'В глубоком приседе одна ладонь остаётся у пола, вторая рука разворачивается вверх; затем автор меняет сторону и выпрямляет ноги. При дискомфорте колена используйте нашу ротацию без глубокого приседа.'},
+ 'cat-cow':{start:460,end:478,file:'03-camel',label:'Обратный верблюд',dose:'5 повторений',description:'Автор на коленях округляет спину, затем раскрывает грудную клетку, удерживая пятки. Не повторяйте глубокий прогиб или опору на болезненное колено; вариант на четвереньках мягче.'},
+ 'cardio-step-jacks':{start:604,end:614,file:'04-jumping-jack',label:'Jumping jack',dose:'30 сек · 10 сек отдых · 2 круга',description:'Прыжком разводит ноги и поднимает руки, затем возвращается. Для щадящего варианта делайте шаги без прыжков.'},
+ 'wall-pushup':{start:652,end:659,file:'05-boat-pushup',label:'Отжимание с «лодочкой»',dose:'30 сек · 10 сек отдых · 2 круга',description:'Из положения лёжа на животе автор поднимает грудь и ноги, затем через отжимание переходит в высокий упор. Наш облегчённый вариант — отжимания от стены.'},
+ 'cardio-plank-in-out':{start:707,end:715,file:'06-leg-switch',label:'Смена ног в упоре',dose:'30 сек · 10 сек отдых · 2 круга',description:'Из планки автор поочерёдно подводит стопы вперёд к рукам. В щадящем варианте шагайте медленно, с меньшей амплитудой, при необходимости от высокой опоры.'},
+ 'cardio-bicycles':{start:753,end:763,file:'07-bicycle',label:'Велосипед лёжа',dose:'30 сек · 10 сек отдых · 2 круга',description:'Чередует сгибание ног и поворот противоположного плеча к колену, не тяните шею руками.'},
+ 'chair-squat':{start:809,end:819,file:'08-kneel-up',label:'Подъём с колен',dose:'30 сек · 10 сек отдых · 2 круга',description:'Из стойки на коленях автор поочерёдно ставит стопы и встаёт, затем опускается. При дискомфорте замените вставанием со стула.'},
+ 'hip-flexor-stretch':{start:908,end:920,file:'09-quad-stretch',label:'Растяжка передней поверхности бедра',dose:'60 сек на каждую сторону',description:'В выпаде с опорой на одно колено автор берёт заднюю стопу рукой. При болезненности колена выбирайте мягкий вариант стоя с опорой.'},
+ 'hamstring-stretch':{start:1086,end:1098,file:'10-seated-straddle',label:'Растяжка сидя с широко разведёнными ногами',dose:'60 сек',description:'Сидя с разведёнными ногами, автор наклоняет корпус вперёд. Не форсируйте ширину разведения и наклон.'},
+ 'morning-supine-twist':{start:1191,end:1204,file:'11-l-stretch',label:'L-stretch лёжа',dose:'60 сек на каждую сторону',description:'Лёжа на боку, автор заводит согнутую ногу поперёк корпуса, вторую сгибает с захватом стопы, затем раскрывает грудную клетку. В адаптации — мягкий поворот без тяги за стопу.'},
 };
 export function sourceDemo(routineId,moveId){
  const clip=routineId==='olefirenko-morning'&&olefDemonstrations[moveId];
- return clip?{...clip,embedUrl:'https://www.youtube-nocookie.com/embed/XEp0DujLDNE?start='+clip.start+'&end='+clip.end+'&autoplay=0&mute=1&rel=0',sourceUrl:'https://youtu.be/XEp0DujLDNE?t='+clip.start}:null;
+ return clip?{...clip,path:'sport/olefirenko/'+clip.file+'.mp4',poster:'sport/olefirenko/'+clip.file+'.webp',sourceUrl:'https://youtu.be/XEp0DujLDNE?t='+clip.start}:null;
 }
 export const ROUTINE_BY_ID=Object.fromEntries(ROUTINES.map(r=>[r.id,r]));
 export function modesFor(program){return ['wright-lateral-mobility','elliott-morning-mobility','olefirenko-morning'].includes(program.id)?[['one','1 круг · лёгкий'],['two','2 круга · по переносимости']]:program.id==='thenx-cardio'?[['gentle','Щадящий · 20 / 40 сек'],['moderate','Умеренный · 30 / 30 сек'],['pace','45 / 15 сек · только по переносимости']]:program.id==='shadow-cardio'?[['short','Короткий · 3 раунда, 12 мин'],['full','Полный · 6 раундов, 22:45']]:[['standard','Стандартный темп']]}
@@ -154,6 +155,22 @@ export const routineLogId=(date,id)=>'routine-log:'+date+':'+id;
 export function logFor(rows,date,id){return rows.find(r=>r.id===routineLogId(date,id)&&r.kind==='routine-log')||null}
 export function actualDone(routine,ids){return Array.isArray(ids)?[...new Set(ids.filter(id=>routine.moveIds.includes(id)))]:[]}
 export function logRecord(date,routine,ids,status,extra={}){const doneIds=actualDone(routine,ids);return {id:routineLogId(date,routine.id),kind:'routine-log',date,programId:routine.id,doneIds,status:status|| (doneIds.length===routine.moveIds.length?'completed':doneIds.length?'in-progress':'not-started'),...extra}}
+
+
+// A manual checkbox can be undone without deleting any earlier timed session.
+export function toggleRoutineCompletion(rows,date,routine){
+ const old=logFor(rows,date,routine.id);
+ if(old?.status==='completed'&&!old.manualCompletion)return rows;
+ const prior=old?.manualCompletion;
+ let record;
+ if(prior){
+  if(!prior.hadRecord)return rows.filter(x=>x.id!==old.id);
+  record=logRecord(date,routine,prior.doneIds,prior.status,{durationSec:old.durationSec,sessions:old.sessions,postponedTo:prior.postponedTo});
+ }else{
+  record=logRecord(date,routine,routine.moveIds,'completed',{durationSec:old?.durationSec,sessions:old?.sessions,manualCompletion:{hadRecord:Boolean(old),doneIds:actualDone(routine,old?.doneIds),status:old?.status,postponedTo:old?.postponedTo}});
+ }
+ return [...rows.filter(x=>x.id!==record.id),record];
+}
 
 // Pure timer reducer; deadline follows wall time even with throttled background
 // tabs. Timer completion is never equivalent to actual exercise completion.
