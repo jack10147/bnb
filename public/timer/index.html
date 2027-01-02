@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>00:00 · Фокус</title>
+<title>00:00 | 00:00 · Фокус</title>
 <style>
   :root {
     --grey-fill: #333333;
@@ -26,9 +26,18 @@
   }
   body.idle, body.idle * { cursor: none !important; }
 
-  #stage { position: fixed; inset: 0; overflow: hidden; }
+  #stage {
+    position: fixed; inset: 0; overflow: hidden;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stopwatch { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .stopwatch + .stopwatch { border-left: 1px solid #252525; }
+  @media (orientation: portrait) {
+    #stage { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .stopwatch + .stopwatch { border-left: none; border-top: 1px solid #252525; }
+  }
 
-  #clock {
+  .clock {
     position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, 0);
     white-space: nowrap;
@@ -39,17 +48,17 @@
     letter-spacing: -0.01em;
     font-size: 100px; /* replaced by JS */
   }
-  #clock .frac { font-size: 0.62em; letter-spacing: 0; }
-  #clock .sep { display: inline-block; }
+  .clock .frac { font-size: 0.62em; letter-spacing: 0; }
+  .clock .sep { display: inline-block; }
 
-  #controls {
+  .controls {
     position: absolute; left: 0; right: 0; bottom: 0;
     display: flex; justify-content: space-between; align-items: flex-end;
     pointer-events: none;
     transition: opacity .45s ease;
     padding: 0 var(--pad, 12px) var(--pad, 12px);
   }
-  body.idle #controls { opacity: 0; }
+  body.idle .controls:not(:focus-within) { opacity: 0; }
 
   .btn {
     pointer-events: auto;
@@ -76,33 +85,44 @@
     border: max(1px, calc(var(--d) * 0.022)) solid var(--grey-ring);
   }
   .btn:active { filter: brightness(1.6); transform: scale(0.97); }
-  .btn:focus-visible { outline: none; }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 7px; }
   .btn:disabled { opacity: .35; cursor: default; }
   .btn:disabled:active { filter: none; transform: none; }
 
-  #toggle.start { background: var(--green-fill); color: var(--green); }
-  #toggle.start::before { border-color: var(--green); }
-  #toggle.stop  { background: var(--red-fill); color: var(--red); }
-  #toggle.stop::before { border-color: var(--red); }
+  .toggle.start { background: var(--green-fill); color: var(--green); }
+  .toggle.start::before { border-color: var(--green); }
+  .toggle.stop  { background: var(--red-fill); color: var(--red); }
+  .toggle.stop::before { border-color: var(--red); }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="clock" aria-live="off"></div>
-  <div id="controls">
-    <button class="btn" id="reset" type="button" tabindex="-1">Сброс</button>
-    <button class="btn start" id="toggle" type="button" tabindex="-1">Старт</button>
-  </div>
+  <section class="stopwatch" aria-label="Секундомер 1">
+    <div class="clock" aria-live="off"></div>
+    <div class="controls">
+      <button class="btn reset" type="button" aria-label="Сброс секундомера 1">Сброс</button>
+      <button class="btn toggle start" type="button" aria-label="Старт секундомера 1">Старт</button>
+    </div>
+  </section>
+  <section class="stopwatch" aria-label="Секундомер 2">
+    <div class="clock" aria-live="off"></div>
+    <div class="controls">
+      <button class="btn reset" type="button" aria-label="Сброс секундомера 2">Сброс</button>
+      <button class="btn toggle start" type="button" aria-label="Старт секундомера 2">Старт</button>
+    </div>
+  </section>
 </div>
 
 <script>
 (function () {
   'use strict';
 
-  var KEY = 'focus-stopwatch-v1';
-  var clockEl = document.getElementById('clock');
-  var resetBtn = document.getElementById('reset');
-  var toggleBtn = document.getElementById('toggle');
+  // Each stopwatch keeps its own settings. Keep the original key for the first.
+  function createStopwatch(panel, KEY, number) {
+  var clockEl = panel.querySelector('.clock');
+  var resetBtn = panel.querySelector('.reset');
+  var toggleBtn = panel.querySelector('.toggle');
+  var controls = panel.querySelector('.controls');
 
   // ---------- state ----------
   // accumulated: ms counted before the current run
@@ -112,7 +132,7 @@
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (!raw) return;
+      if (!raw) { state = { running: false, startedAt: null, accumulated: 0 }; return; }
       var s = JSON.parse(raw);
       state.running = !!s.running;
       state.startedAt = (typeof s.startedAt === 'number') ? s.startedAt : null;
@@ -137,32 +157,33 @@
     if (state.running) return;
     state.running = true;
     state.startedAt = Date.now();
-    save(); updateButtons(); loop();
+    save(); updateButtons(); render(true); schedule(); updateTitle();
   }
   function stop() {
     if (!state.running) return;
     state.accumulated = elapsed();
     state.running = false;
     state.startedAt = null;
-    save(); updateButtons(); render(true);
+    save(); updateButtons(); render(true); updateTitle();
   }
   function toggle() { state.running ? stop() : start(); }
   function reset() {
     if (state.running) return;          // like iPhone: reset only when stopped
     state.accumulated = 0;
     state.startedAt = null;
-    save(); updateButtons(); render(true);
+    save(); updateButtons(); render(true); updateTitle();
   }
 
   function updateButtons() {
     var ms = elapsed();
     if (state.running) {
       toggleBtn.textContent = 'Стоп';
-      toggleBtn.className = 'btn stop';
+      toggleBtn.className = 'btn toggle stop';
     } else {
       toggleBtn.textContent = 'Старт';
-      toggleBtn.className = 'btn start';
+      toggleBtn.className = 'btn toggle start';
     }
+    toggleBtn.setAttribute('aria-label', toggleBtn.textContent + ' секундомера ' + number);
     resetBtn.disabled = state.running || ms <= 0;
   }
 
@@ -194,8 +215,7 @@
       var fmt = (p.frac ? 'cs' : 'h') + p.main.length;
       if (fmt !== lastFormat || force) { lastFormat = fmt; fit(); }
     }
-    var t = p.title + ' · Фокус';
-    if (document.title !== t) document.title = t;
+
   }
   function esc(s) { return s.replace(/:/g, '<span class="sep">:</span>'); }
 
@@ -236,7 +256,7 @@
   }
 
   function fit() {
-    var W = window.innerWidth, H = window.innerHeight;
+    var W = panel.clientWidth, H = panel.clientHeight;
 
     // buttons: small relative to the window, a bit bigger when there is room
     var d = Math.max(26, Math.min(Math.min(W, H) * 0.17, W * 0.16, 92));
@@ -244,7 +264,7 @@
     toggleBtn.style.setProperty('--d', d + 'px');
     var pad = Math.max(5, d * 0.2);
     var ring = d * 0.08;                       // outer ring sticks out
-    document.getElementById('controls').style.setProperty('--pad', pad + 'px');
+    controls.style.setProperty('--pad', pad + 'px');
     var btnTop = H - pad - d - ring;           // top of the outer ring
 
     var ink = inkBox();
@@ -300,19 +320,61 @@
     clockEl.style.transform = 'translate(-50%, 0)';
   }
 
-  // ---------- loop ----------
-  var rafId = null;
-  function loop() {
-    render(false);
-    if (state.running) rafId = requestAnimationFrame(loop);
-    else rafId = null;
+  // ---------- per-stopwatch input and state sync ----------
+  toggleBtn.addEventListener('click', function () { toggle(); toggleBtn.blur(); });
+  resetBtn.addEventListener('click', function () { reset(); resetBtn.blur(); });
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY || e.key === null) {
+      load(); updateButtons(); render(true); updateTitle(); schedule();
+    }
+  });
+
+  load();
+  updateButtons();
+  render(true);
+  return {
+    toggle: toggle,
+    reset: reset,
+    fit: fit,
+    render: render,
+    title: function () { return parts(elapsed()).title; },
+    running: function () { return state.running; }
+  };
   }
 
-  // ---------- background ticker (tab title keeps counting when tab is hidden) ----------
-  // rAF stops in hidden tabs and page timers get throttled; a worker timer is not.
-  function bgTick() { if (state.running && document.hidden) render(false); }
+  var panels = document.querySelectorAll('.stopwatch');
+  var watches = [
+    createStopwatch(panels[0], 'focus-stopwatch-v1', 1),
+    createStopwatch(panels[1], 'focus-stopwatch-v2-second', 2)
+  ];
+
+  function updateTitle() {
+    var t = watches.map(function (w) { return w.title(); }).join(' | ') + ' · Фокус';
+    if (document.title !== t) document.title = t;
+  }
+  function renderAll(force) {
+    watches.forEach(function (w) { w.render(force); });
+    updateTitle();
+  }
+  // One shared animation loop; each stopwatch uses its own wall-clock start time.
+  var rafId = null;
+  function schedule() {
+    if (rafId === null && watches.some(function (w) { return w.running(); })) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+  function loop() {
+    rafId = null;
+    renderAll(false);
+    schedule();
+  }
+
+  function bgTick() { if (document.hidden) renderAll(false); }
   try {
-    var tw = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},1000)'], { type: 'text/javascript' })));
+    var url = URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},1000)'], { type: 'text/javascript' }));
+    var tw = new Worker(url);
+    URL.revokeObjectURL(url);
     tw.onmessage = bgTick;
   } catch (e) { setInterval(bgTick, 1000); }
 
@@ -323,36 +385,29 @@
     clearTimeout(idleTimer);
     idleTimer = setTimeout(function () { document.body.classList.add('idle'); }, 3000);
   }
-  ['mousemove', 'mousedown', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
+  ['mousemove', 'mousedown', 'touchstart', 'keydown', 'wheel', 'focusin'].forEach(function (ev) {
     window.addEventListener(ev, wake, { passive: true });
   });
 
-  // ---------- input ----------
-  toggleBtn.addEventListener('click', function () { toggle(); toggleBtn.blur(); });
-  resetBtn.addEventListener('click', function () { reset(); resetBtn.blur(); });
+  // Existing keyboard shortcuts control stopwatch 1; Shift controls stopwatch 2.
   window.addEventListener('keydown', function (e) {
-    if (e.repeat) return;
-    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggle(); }
-    else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') { e.preventDefault(); reset(); }
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && e.target.tagName === 'BUTTON' && !e.shiftKey) return;
+    var watch = watches[e.shiftKey ? 1 : 0];
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); watch.toggle(); }
+    else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
+      e.preventDefault(); watch.reset();
+    }
   });
   document.addEventListener('dblclick', function (e) { e.preventDefault(); });
-  document.addEventListener('contextmenu', function (e) { /* allow */ });
-
-  window.addEventListener('resize', function () { fit(); });
-  // sync if another tab/window changes the state
-  window.addEventListener('storage', function (e) {
-    if (e.key === KEY) { load(); updateButtons(); render(true); if (state.running && !rafId) loop(); }
-  });
+  function fitAll() { watches.forEach(function (w) { w.fit(); }); }
+  window.addEventListener('resize', fitAll);
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) { render(true); if (state.running && !rafId) loop(); }
+    if (!document.hidden) { renderAll(true); schedule(); }
   });
-
-  // ---------- init ----------
-  load();
-  updateButtons();
-  render(true);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); });
-  loop();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  renderAll(true);
+  schedule();
   wake();
 })();
 </script>
