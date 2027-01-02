@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import chromiumBin from '@sparticuz/chromium';
+const browser = await chromium.launch({executablePath:await chromiumBin.executablePath(),args:chromiumBin.args,headless:true});
+const key1='focus-stopwatch-v1', key2='focus-stopwatch-v2-second';
+const base=process.env.TIMER_TEST_URL || 'http://127.0.0.1:4192/bnb/timer/';
+try {
+  for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:844,height:390}]) {
+    const context=await browser.newContext({viewport});
+    const page=await context.newPage();
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base);
+    await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({running:false,startedAt:null,accumulated:12345})), key1);
+    await page.reload();
+    const clocks=page.locator('.clock'), toggles=page.locator('.toggle'), resets=page.locator('.reset');
+    assert.equal(await clocks.count(),2);
+    assert.match(await clocks.nth(0).textContent(),/^00:12,34$/);
+    assert.equal(await clocks.nth(1).textContent(),'00:00,00');
+    await toggles.nth(0).click();
+    await page.waitForTimeout(120);
+    await toggles.nth(1).click();
+    await page.waitForTimeout(160);
+    assert.deepEqual(await toggles.allTextContents(),['Стоп','Стоп']);
+    assert.equal(await resets.nth(0).isDisabled(),true);
+    assert.equal(await resets.nth(1).isDisabled(),true);
+    await toggles.nth(0).click();
+    const stopped=await clocks.nth(0).textContent();
+    const running=await clocks.nth(1).textContent();
+    await page.waitForTimeout(140);
+    assert.equal(await clocks.nth(0).textContent(),stopped);
+    assert.notEqual(await clocks.nth(1).textContent(),running);
+    await page.reload();
+    assert.equal(await clocks.nth(0).textContent(),stopped);
+    assert.deepEqual(await toggles.allTextContents(),['Старт','Стоп']);
+    await resets.nth(0).click();
+    assert.equal(await clocks.nth(0).textContent(),'00:00,00');
+    await page.keyboard.press('Shift+Space');
+    assert.deepEqual(await toggles.allTextContents(),['Старт','Старт']);
+    await page.keyboard.press('Shift+R');
+    assert.equal(await clocks.nth(1).textContent(),'00:00,00');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Shift+Space');
+    assert.deepEqual(await toggles.allTextContents(),['Стоп','Стоп']);
+    const second=await context.newPage(); await second.goto(base);
+    assert.deepEqual(await second.locator('.toggle').allTextContents(),['Стоп','Стоп']);
+    await second.locator('.toggle').nth(1).click();
+    await page.waitForFunction(()=>document.querySelectorAll('.toggle')[1].textContent==='Старт');
+    assert.equal(await toggles.nth(0).textContent(),'Стоп');
+    await second.close();
+    await page.bringToFront();
+    await toggles.nth(0).click();
+    await page.waitForTimeout(3200);
+    assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('idle')),true);
+    await page.mouse.move(10,10);
+    assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('idle')),false);
+    const geom=await page.locator('.stopwatch').evaluateAll(panels=>panels.map(p=>{
+      const b=p.getBoundingClientRect(),c=p.querySelector('.clock').getBoundingClientRect();
+      return {x:b.x,y:b.y,w:b.width,h:b.height,clockW:c.width,inside:c.left>=b.left && c.right<=b.right};
+    }));
+    assert.ok(geom.every(g=>g.inside&&g.clockW>g.w/2),JSON.stringify(geom));
+    if(viewport.width<viewport.height) assert.ok(geom[1].y>geom[0].y);
+    else assert.ok(geom[1].x>geom[0].x);
+    assert.deepEqual(errors,[]);
+    if(viewport.width===1440||viewport.width===390) await page.screenshot({path:'/tmp/timer-'+viewport.width+'.png'});
+    await context.close();
+    console.log('Passed independent timing, reload, sync, shortcuts, idle and layout:',viewport);
+  }
+} finally {await browser.close();}
